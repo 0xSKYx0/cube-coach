@@ -10,6 +10,8 @@ A web app that solves a Rubik's Cube from a video or photos and teaches the turn
 
 The Lessons tab teaches the method from zero, with animations, a formula sheet and a cube to practise on.
 
+It works in Traditional and Simplified Chinese, English, Japanese, Korean, Spanish, German, Dutch, Thai and French. A spoken guide reads the lessons and turns aloud, with Cantonese or Mandarin for Chinese. It uses the voices installed on the device.
+
 Videos and photos are read in your browser and are not uploaded.
 
 ## Files
@@ -17,6 +19,7 @@ Videos and photos are read in your browser and are not uploaded.
 - `index.html`: the page, the 3D cube and the controls
 - `solver.js`: the cube model, the short solver (two-phase search) and the layer-by-layer solver
 - `lessons.js`: the lessons, rules and formulas
+- `lang/`: one file of text per language, plus `yue.js`, the spoken Cantonese script
 - `vision.js`: finds the cube faces in a video or photo and reads their colours
 
 There is no build step. To run it on your computer, use `python3 -m http.server` in this folder and open http://localhost:8000.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cube coach</title>
-<meta name="description" content="A Rubik's Cube solver and teacher. Upload a video or photos of the six faces, check the colours it read, then follow the turns on a 3D cube with arrows, as a short solution or stage by stage. Nine animated lessons and a formula sheet teach the beginner layer method. Large black cube on a yellow ground beside a control panel. Also: cube solver, cube tutor, speedcube helper.">
+<meta name="description" content="A Rubik's Cube solver and teacher. Upload a video or photos of the six faces, check the colours it read, then follow the turns on a 3D cube with arrows, as a short solution or stage by stage. Nine animated, spoken lessons and a formula sheet teach the layer method. In 10 languages, with Cantonese and Mandarin. Large black cube on a yellow ground beside a control panel. Also: cube solver, cube tutor, speedcube helper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
@@ -40,14 +40,23 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 </style>
 <div id="app">
 <section id="stage" aria-label="Cube">
-  <h1>Solve your cube from a video or photos</h1>
+  <h1 data-t="h1">Solve your cube from a video or photos</h1>
   <div id="times" hidden><span id="pips"></span><span id="timesText"></span></div>
   <canvas id="cube" role="img" aria-label="3D view of the cube. Drag to look around."></canvas>
-  <div id="hold"><span id="holdText">Example cube</span><button id="recentre" hidden>Reset view</button></div>
+  <div id="hold"><span id="holdText" data-t="exLabel">Example cube</span><button id="recentre" hidden data-t="reset">Reset view</button></div>
 </section>
 <main id="panel">
+<style>
+#prefs{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:flex-end;margin-bottom:8px;font-size:14px}
+#prefs label{display:flex;gap:8px;align-items:center}#prefs select{font:500 16px/1.2 Rubik,system-ui,sans-serif;color:inherit;background:var(--fill);border:0;border-radius:10px;min-height:44px;padding:6px 10px;max-width:200px}
+#voiceNote{flex:1 0 100%;color:var(--soft)}
+:lang(th){line-height:1.7}:lang(ko){word-break:keep-all}#tabs{overflow-x:auto}#tabs button{flex:none}
+@media(max-width:460px){#ctl button{padding-inline:6px;font-size:15px}#speeds{grid-template-columns:repeat(4,minmax(0,1fr))!important}#speeds span{grid-column:1/-1}#speeds button{font-size:13px!important}#paint{gap:5px!important}#paint button{font-size:12px!important;padding-inline:0!important;min-width:0}#tabs button{padding-inline:7px;font-size:15px}#prefs{justify-content:space-between}#prefs label>span{display:none}#prefs label{flex:1}#prefs select{width:100%;max-width:none}}
+</style>
+<div id="prefs"><label><span data-t="lang">Language</span><select id="lang" aria-label="Language"><option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="es">Español</option><option value="de">Deutsch</option><option value="nl">Nederlands</option><option value="th">ไทย</option><option value="fr">Français</option></select></label>
+<label id="voiceBox"><span data-t="voice">Spoken guide</span><select id="voice"></select></label><span id="voiceNote" hidden></span></div>
 <div id="tabs" role="tablist" aria-label="Steps">
-  <button role="tab" id="tab-photos">Scan</button><button role="tab" id="tab-check">Colours</button><button role="tab" id="tab-solve">Turns</button><button role="tab" id="tab-learn">Lessons</button>
+  <button role="tab" id="tab-photos" data-t="tScan">Scan</button><button role="tab" id="tab-check" data-t="tCol">Colours</button><button role="tab" id="tab-solve" data-t="tTurn">Turns</button><button role="tab" id="tab-learn" data-t="tLes">Lessons</button>
 </div>
 
 <style>
@@ -65,29 +74,29 @@ section[role=tabpanel]{display:grid;gap:18px}
 </style>
 <section role="tabpanel" id="p-photos" aria-labelledby="tab-photos">
   <div id="shoot" style="display:grid;gap:18px">
-    <div><h2 id="shootTitle">Show all six faces</h2>
-    <p class="soft" style="margin-top:6px">Take one video of about 15 seconds, or six photos. In a video, hold each face square to the camera and keep it still for two seconds before turning to the next. Film in bright light, by a window or under a lamp, and keep fingers off the stickers. Any order works, even sideways.</p></div>
+    <div><h2 id="shootTitle" data-t="all">Show all six faces</h2>
+    <p class="soft" style="margin-top:6px" data-t="intro">Take one video of about 15 seconds, or six photos. In a video, hold each face square to the camera and keep it still for two seconds before turning to the next. Film in bright light, by a window or under a lamp, and keep fingers off the stickers. Any order works, even sideways.</p></div>
     <div id="drop">
       <input type="file" id="file" accept="image/*" multiple hidden>
       <input type="file" id="videoFile" accept="video/*" hidden>
-      <div class="row"><button class="main" id="addVideo">Upload a video</button><button id="add">Add photos</button><button id="byhand">Enter colours by hand</button></div>
-      <span class="soft small">Your video and photos are read on this device and never uploaded.</span>
+      <div class="row"><button class="main" id="addVideo" data-t="upVideo">Upload a video</button><button id="add" data-t="upPhoto">Add photos</button><button id="byhand" data-t="byHand">Enter colours by hand</button></div>
+      <span class="soft small" data-t="privacy">Your video and photos are read on this device and never uploaded.</span>
       <p id="photoErr" class="err" role="alert"></p>
     </div>
     <div id="slots"></div>
-    <div class="row"><button id="toLessons">New to the cube? Start the lessons</button><button class="link" id="example">Try it with an example cube</button></div>
+    <div class="row"><button id="toLessons" data-t="toLes">New to the cube? Start the lessons</button><button class="link" id="example" data-t="tryEx">Try it with an example cube</button></div>
   </div>
   <div id="watch" hidden style="display:grid;gap:14px">
-    <div><h2>Reading your video</h2><p class="soft" style="margin-top:6px" id="watchText" role="status"></p></div>
+    <div><h2 data-t="vH">Reading your video</h2><p class="soft" style="margin-top:6px" id="watchText" role="status"></p></div>
     <canvas id="frame" style="max-width:100%;max-height:46vh;border-radius:10px;margin-inline:auto" aria-label="The video frame being read"></canvas>
     <progress id="watchBar" max="1" value="0" style="width:100%;height:10px;accent-color:var(--blue)"></progress>
-    <div class="row"><button id="stopVideo">Cancel</button></div>
+    <div class="row"><button id="stopVideo" data-t="cancel">Cancel</button></div>
   </div>
   <div id="reader" hidden style="display:grid;gap:14px">
-    <div><h2>Fit the grid to one face</h2><p class="soft" style="margin-top:6px">Drag the four round handles to the corners of the face, so each square sits on one sticker. <span id="queue"></span></p></div>
+    <div><h2 data-t="fitH">Fit the grid to one face</h2><p class="soft" style="margin-top:6px"><span data-t="fitT">Drag the four round handles to the corners of the face, so each square sits on one sticker.</span> <span id="queue"></span></p></div>
     <canvas id="photo" aria-label="Your photo with an adjustable grid"></canvas>
-    <div><p style="margin-bottom:8px;font-weight:500">Centre colour of this face</p><div id="which"></div></div>
-    <div class="row"><button class="main" id="use">Use this face</button><button id="useMore">Use it, then mark another face here</button><button class="link" id="skip">Skip photo</button></div>
+    <div><p style="margin-bottom:8px;font-weight:500" data-t="centreQ">Centre colour of this face</p><div id="which"></div></div>
+    <div class="row"><button class="main" id="use" data-t="use">Use this face</button><button id="useMore" data-t="useMore">Use it, then mark another face here</button><button class="link" id="skip" data-t="skip">Skip photo</button></div>
   </div>
 </section>
 
@@ -102,12 +111,12 @@ section[role=tabpanel]{display:grid;gap:18px}
 #paint button{padding:6px 2px;display:grid;justify-items:center;gap:4px;font-size:13px}#paint .dot{width:32px;height:32px}
 </style>
 <section role="tabpanel" id="p-check" aria-labelledby="tab-check" hidden>
-  <div><h2>Check the colours</h2><p class="soft" style="margin-top:6px">This is your cube unfolded, held with yellow on top and green facing you. To fix a sticker, tap it, then tap its real colour.</p></div>
+  <div><h2 data-t="cH">Check the colours</h2><p class="soft" style="margin-top:6px" data-t="cT">This is your cube unfolded, held with yellow on top and green facing you. To fix a sticker, tap it, then tap its real colour.</p></div>
   <div id="net"></div>
-  <div id="shots" hidden><p style="font-weight:500">Pictures taken from your video</p><p class="soft small">If a grid is off, tap that picture to move it.</p><div id="shotRow" class="row" style="margin-top:8px"></div></div>
+  <div id="shots" hidden><p style="font-weight:500" data-t="shotsH">Pictures taken from your video</p><p class="soft small" data-t="shotsT">If a grid is off, tap that picture to move it.</p><div id="shotRow" class="row" style="margin-top:8px"></div></div>
   <div id="paint"></div>
   <p id="msg" role="status"></p>
-  <div class="row"><button class="main" id="go">Show me the turns</button><button id="clear">Start a new cube</button></div>
+  <div class="row"><button class="main" id="go" data-t="go">Show me the turns</button><button id="clear" data-t="clear">Start a new cube</button></div>
 </section>
 
 <style>
@@ -125,17 +134,17 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer
 #letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 20px;margin-top:10px}#letters b{display:inline-block;width:2.2em;font-weight:800}
 </style>
 <section role="tabpanel" id="p-solve" aria-labelledby="tab-solve" hidden>
-  <div id="mode"><button id="m-short">Shortest way</button><button id="m-learn">Learn the method</button></div>
+  <div id="mode"><button id="m-short" data-t="mShort">Shortest way</button><button id="m-learn" data-t="mLearn">Learn the method</button></div>
   <div id="now"><div id="sym" aria-hidden="true"></div><div id="say" aria-live="polite"></div></div>
-  <div id="ctl"><button id="prev">Back</button><button id="play">Play</button><button class="main" id="next">Next turn</button></div>
-  <div id="speeds" role="group" aria-label="Speed"><span>Speed</span><button data-ms="2600">Very slow</button><button data-ms="1600">Slow</button><button data-ms="900">Normal</button><button data-ms="400">Fast</button></div>
+  <div id="ctl"><button id="prev" data-t="back">Back</button><button id="play" data-t="play">Play</button><button class="main" id="next" data-t="next">Next turn</button></div>
+  <div id="speeds" role="group" aria-label="Speed"><span data-t="speed">Speed</span><button data-ms="2600" data-t="v1">Very slow</button><button data-ms="1600" data-t="v2">Slow</button><button data-ms="900" data-t="v3">Normal</button><button data-ms="400" data-t="v4">Fast</button></div>
   <div id="bar"><i></i></div>
   <div class="row small" style="justify-content:space-between"><span id="count" class="soft"></span></div>
-  <div id="stagebox" hidden><h3 id="stName"></h3><p id="stWhy"></p><p id="stNow" style="font-weight:500"></p><button class="link" id="stLesson" style="justify-self:start">Watch the lesson for this stage</button></div>
+  <div id="stagebox" hidden><h3 id="stName"></h3><p id="stWhy"></p><p id="stNow" style="font-weight:500"></p><button class="link" id="stLesson" style="justify-self:start" data-t="stLes">Watch the lesson for this stage</button></div>
   <div id="moves"></div>
-  <details><summary>What the letters mean</summary>
-    <p style="margin-top:8px">Each letter is one side of the cube. A plain letter is a quarter turn clockwise, as if you were looking straight at that side. A mark (') means anticlockwise. A 2 means do the turn 2 times.</p>
-    <div id="letters"><span><b>R</b>Right side</span><span><b>L</b>Left side</span><span><b>U</b>Top layer (up)</span><span><b>D</b>Bottom layer (down)</span><span><b>F</b>Front side</span><span><b>B</b>Back side</span><span><b>y</b>Turn the whole cube</span></div>
+  <details><summary data-t="letH">What the letters mean</summary>
+    <p style="margin-top:8px" data-t="letT">Each letter is one side of the cube. A plain letter is a quarter turn clockwise, as if you were looking straight at that side. A mark (') means anticlockwise. A 2 means do the turn 2 times.</p>
+    <div id="letters"></div>
   </details>
 </section>
 
@@ -155,17 +164,25 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer
 </main>
 </div>
 
+<script src="lang/en.js"></script>
 <script src="solver.js"></script>
 <script src="vision.js"></script>
 <script src="lessons.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), C = window.Cube, V = window.Vision;
-const NAME = ['yellow', 'orange', 'green', 'white', 'red', 'blue'], HEX = ['#ffd800', '#ff7a14', '#00a551', '#ffffff', '#c8102e', '#0a55c8'];
-const SLOTS = [[2, 'Start here'], [1, 'Turn cube left'], [5, 'Turn left again'], [4, 'Turn left again'], [0, 'Top, green below'], [3, 'Bottom, green above']];
+const HEX = ['#ffd800', '#ff7a14', '#00a551', '#ffffff', '#c8102e', '#0a55c8'];
+const SLOTS = [[2, 's1'], [1, 's2'], [5, 's3'], [4, 's3'], [0, 's5'], [3, 's6']];
+/* ---------- words ---------- */
+const EN = LANG.en, LES = window.LESSONS;
+let L10 = EN, lang = 'en';
+const put10 = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+const T = (k, v = {}) => put10(L10.ui[k] ?? EN.ui[k], v);
+const list10 = k => L10[k] || EN[k];
+const Name = c => list10('col')[c], low = c => Name(c).toLocaleLowerCase();
+const lesson = (i, W = L10) => { const x = W.les && W.les[i], l = LES[i]; return x ? { name: x[0], sub: x[1], steps: l.steps.map((_, k) => ({ h: x[2][2 * k], t: x[2][2 * k + 1] })) } : l; };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const blank = () => Array.from({ length: 54 }, (_, i) => i % 9 === 4 ? Math.floor(i / 9) : null);
-const cap = s => s[0].toUpperCase() + s.slice(1);
 
 let S = { state: blank(), samples: {}, painted: {}, step: 'photos', mode: 'short', idx: 0, demo: true, speed: 1600, lesson: { tab: 'list', i: null, k: 0 }, done: [] };
 let flags = new Set(), sel = null, note = '', noteBad = false;
@@ -271,7 +288,7 @@ function times(m, done) {
   if (!m) return;
   const n = m.endsWith('2') ? 2 : 1;
   $('pips').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('');
-  $('timesText').textContent = done && n > 1 ? `Turn ${done} of 2` : n > 1 ? 'Turn 2 times' : 'Turn 1 time';
+  $('timesText').textContent = done && n > 1 ? T('tk', { i: done }) : T(n > 1 ? 't2' : 't1');
 }
 function playTurn(m, quarter, ms, end) {
   const n = m.endsWith('2') ? 2 : 1;
@@ -317,9 +334,9 @@ let queue = [], pic = null, target = null, face = 2, total = 0;
 const photo = $('photo'), pg = photo.getContext('2d', { willReadFrequently: true });
 const swatch = c => `<span class="dot" style="background:${HEX[c]}"></span>`;
 function paintSlots() {
-  $('slots').innerHTML = SLOTS.map(([f, how]) => `<button data-f="${f}"><span class="mini">${S.state.slice(f * 9, f * 9 + 9).map(c => `<i style="background:${c === null ? '#4b483d' : HEX[c]}"></i>`).join('')}</span><span>${cap(NAME[f])}<small>${full(f) ? 'Done, tap to redo' : how}</small></span></button>`).join('');
+  $('slots').innerHTML = SLOTS.map(([f, how]) => `<button data-f="${f}"><span class="mini">${S.state.slice(f * 9, f * 9 + 9).map(c => `<i style="background:${c === null ? '#4b483d' : HEX[c]}"></i>`).join('')}</span><span>${Name(f)}<small>${T(full(f) ? 'redo' : how)}</small></span></button>`).join('');
   const n = SLOTS.filter(([f]) => full(f)).length;
-  $('shootTitle').textContent = n ? (n === 6 ? 'All six faces are in' : `${6 - n} ${n === 5 ? 'face' : 'faces'} to go`) : 'Show all six faces';
+  $('shootTitle').textContent = T(n === 6 ? 'allIn' : n ? 'left' : 'all', { n: 6 - n });
 }
 $('slots').onclick = e => { const b = e.target.closest('button'); if (b) { target = +b.dataset.f; $('file').click(); } };
 $('add').onclick = () => { target = null; $('file').click(); };
@@ -350,7 +367,7 @@ function nextPhoto() {
     base.width = photo.width; base.height = photo.height; base.getContext('2d').drawImage(photo, 0, 0);
     openPic(base);
   };
-  im.onerror = () => { URL.revokeObjectURL(url); const name = f.name; nextPhoto(); $('photoErr').textContent = `“${name}” could not be opened here. If it is a HEIC photo from an iPhone, save it as JPEG and add it again.`; };
+  im.onerror = () => { URL.revokeObjectURL(url); const name = f.name; nextPhoto(); $('photoErr').textContent = T('ePhoto', { f: name }); };
   im.src = url;
 }
 function openPic(base, quad) {
@@ -361,7 +378,7 @@ function openPic(base, quad) {
     pic = { data, base, quad: hit ? hit.quad : [[x, y], [x + m, y], [x + m, y + m], [x, y + m]], n: total - queue.length };
     endDemo();
     $('shoot').hidden = true; $('reader').hidden = false; document.body.classList.add('reading'); scrollTo(0, 0); $('photoErr').textContent = '';
-    $('queue').textContent = total > 1 ? `Photo ${pic.n} of ${total}.` : '';
+    $('queue').textContent = total > 1 ? T('photoN', { i: pic.n, n: total }) : '';
     guessFace(); target = null; drawPhoto();
 }
 function guessFace() {
@@ -371,7 +388,7 @@ function guessFace() {
 }
 function pickFace(f) {
   face = f;
-  $('which').innerHTML = NAME.map((n, c) => `<button data-c="${c}" aria-pressed="${c === f}">${swatch(c)}${cap(n)}</button>`).join('');
+  $('which').innerHTML = list10('col').map((n, c) => `<button data-c="${c}" aria-pressed="${c === f}">${swatch(c)}${n}</button>`).join('');
   shown = S.state; look(FACEVIEW[f]); hold();
 }
 $('which').onclick = e => { const b = e.target.closest('button'); if (b) pickFace(+b.dataset.c); };
@@ -415,7 +432,7 @@ $('useMore').onclick = () => {
 };
 $('skip').onclick = nextPhoto;
 $('byhand').onclick = () => { endDemo(); shown = S.state; show('check'); };
-$('example').onclick = () => { endDemo(); S.state = C.run(C.solved(), C.scramble(22)); S.samples = {}; S.painted = {}; shots = {}; flags.clear(); plan = null; S.idx = 0; note = 'This is an example cube. Every colour is in place.'; noteBad = false; startSolve(); };
+$('example').onclick = () => { endDemo(); S.state = C.run(C.solved(), C.scramble(22)); S.samples = {}; S.painted = {}; shots = {}; flags.clear(); plan = null; S.idx = 0; note = T('exNote'); noteBad = false; startSolve(); };
 
 function lineUp(fit) {
   const paint = {};
@@ -435,12 +452,12 @@ function readAll() {
     if (fit) {
       lineUp(fit); flags.clear();
       const n = fit.r.filter(Boolean).length;
-      note = 'The colours fit together as a real cube.' + (n ? ` ${n} ${n === 1 ? 'face was' : 'faces were'} sideways or upside down, so I turned ${n === 1 ? 'it' : 'them'}.` : ''); noteBad = false;
+      note = T('ok') + (n ? ' ' + T('turned') : ''); noteBad = false;
       save(); return;
     }
   }
   S.state = first.st; check();
-  if (noteBad) { flags = new Set(first.doubt.flatMap((d, i) => d && i % 9 !== 4 ? [i] : [])); note += flags.size ? ' The marked stickers were the hardest to read, so check those first.' : ''; }
+  if (noteBad) { flags = new Set(first.doubt.flatMap((d, i) => d && i % 9 !== 4 ? [i] : [])); note += flags.size ? ' ' + T('marked') : ''; }
   save();
 }
 
@@ -454,7 +471,7 @@ const until = (el, ev, ms) => new Promise((ok, no) => { const t = setTimeout(() 
 async function readVideo(file) {
   const run = ++watching, live = () => run === watching;
   const url = URL.createObjectURL(file), v = document.createElement('video'), fc = $('frame'), fg = fc.getContext('2d', { willReadFrequently: true });
-  endDemo(); $('photoErr').textContent = ''; $('shoot').hidden = true; $('watch').hidden = false; $('watchBar').value = 0; $('watchText').textContent = 'Opening the video…';
+  endDemo(); $('photoErr').textContent = ''; $('shoot').hidden = true; $('watch').hidden = false; $('watchBar').value = 0; $('watchText').textContent = T('vOpen');
   document.body.classList.add('reading'); scrollTo(0, 0);
   try {
     v.muted = true; v.playsInline = true; v.preload = 'auto';
@@ -477,13 +494,13 @@ async function readVideo(file) {
         V.addFrame(groups, { samples: V.sample(img, hit.quad), score: hit.score, quad: hit.quad, base: keep });
         fg.beginPath(); hit.quad.forEach((p, j) => j ? fg.lineTo(...p) : fg.moveTo(...p)); fg.closePath(); fg.lineWidth = 6; fg.strokeStyle = '#fff'; fg.stroke();
       }
-      $('watchBar').value = (i + 1) / n; $('watchText').textContent = `Looking for the six faces, picture ${i + 1} of ${n}.`;
+      $('watchBar').value = (i + 1) / n; $('watchText').textContent = T('vLook', { i: i + 1, n });
       await new Promise(r => setTimeout(r));
     }
     if (!live()) return;
     const got = V.pickFaces(groups, st => !!C.fitRotations(st)), found = Object.keys(got.faces).map(Number);
-    const dark = dim > n / 2 ? 'The video is quite dark, so more light will help. ' : '';
-    if (!found.length) { endWatch(); $('photoErr').textContent = dark + 'No cube face could be read in this video. Try again closer to the cube, in brighter light, holding each face still for two seconds.'; return; }
+    const dark = dim > n / 2 ? T('eDark') + ' ' : '';
+    if (!found.length) { endWatch(); $('photoErr').textContent = dark + T('eNone'); return; }
     S.state = blank(); S.samples = {}; S.painted = {}; shots = {}; plan = null; S.idx = 0; flags.clear(); sel = null; note = '';
     for (const f of found) {
       const x = got.faces[f], s = got.mirrored ? V.FLIP.map(i => x.samples[i]) : x.samples;
@@ -492,13 +509,13 @@ async function readVideo(file) {
     }
     endWatch(); shown = S.state;
     if (found.length === 6) { readAll(); show('check'); return; }
-    const miss = NAME.filter((_, f) => !found.includes(f));
+    const miss = list10('col').filter((_, f) => !found.includes(f));
     save(); show('photos');
-    $('photoErr').textContent = dark + `The video showed ${found.length} of 6 faces clearly. Still needed: ${miss.join(', ')}. Tap ${miss.length === 1 ? 'that face' : 'each of those faces'} below to add a photo, or upload a new video.`;
+    $('photoErr').textContent = dark + T('eSome', { n: found.length, list: miss.join(', ') });
   } catch (e) {
     if (!live()) return;
     endWatch();
-    $('photoErr').textContent = e.message === 'format' || e.message === 'slow' ? 'This browser could not open that video. An MP4 works best. On an iPhone, open this page in Safari, or set Camera, Formats to Most Compatible and record again.' : 'Something went wrong while reading the video. Please try it again, or add photos.';
+    $('photoErr').textContent = e.message === 'format' || e.message === 'slow' ? T('eFormat') : T('eVideo');
   } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
 }
 function paintShots() {
@@ -511,44 +528,36 @@ function paintShots() {
     const g2 = c.getContext('2d'), at = V.mapper(q), k = 150 / w, L = (a, b) => { g2.beginPath(); for (const p of [a, b]) { const z = at(...p); g2.lineTo((z[0] - x0) * k, (z[1] - y0) * k); } g2.stroke(); };
     g2.drawImage(x.base, x0, y0, w, w, 0, 0, 150, 150); g2.strokeStyle = '#fff'; g2.lineWidth = 3;
     for (let i = 0; i < 4; i++) { L([i / 3, 0], [i / 3, 1]); L([0, i / 3], [1, i / 3]); }
-    b.style.padding = '5px'; b.setAttribute('aria-label', `Adjust the ${NAME[f]} face`); b.append(c);
+    b.style.padding = '5px'; b.setAttribute('aria-label', Name(f)); b.append(c);
     b.onclick = () => { show('photos'); total = 1; queue = []; target = f; openPic(x.base, x.quad.map(p => p.slice())); };
     $('shotRow').append(b);
   }
 }
 
 /* ---------- colours ---------- */
-const WHY = {
-  corner: 'One corner has a mix of colours that no real corner has. Check the three marked stickers.',
-  'corner-twice': 'The same corner shows up twice. One of the marked stickers is wrong.',
-  edge: 'One edge has a pair of colours that no real edge has. Check the two marked stickers.',
-  'edge-twice': 'The same edge shows up twice. One of the marked stickers is wrong.',
-  twist: 'One corner is twisted. If every colour here matches your cube, a corner has been twisted in place by hand: twist one corner back and photograph it again.',
-  flip: 'One edge is flipped. If every colour here matches your cube, it was put together that way: take out one edge piece, flip it, and photograph it again.',
-  swap: 'Two pieces are swapped. If every colour here matches your cube, it was put together wrongly and has to be taken apart and rebuilt solved.'
-};
+const WHY = ['corner', 'corner-twice', 'edge', 'edge-twice', 'twist', 'flip', 'swap'];
 function check() { // true when the cube can be solved
   flags.clear(); noteBad = false;
   const empty = S.state.filter(c => c === null).length;
-  if (empty) { note = `${empty} ${empty === 1 ? 'sticker' : 'stickers'} still to fill in.`; return false; }
-  const n = NAME.map((_, c) => S.state.filter(x => x === c).length), off = n.map((k, c) => k === 9 ? '' : `${k} ${NAME[c]}`).filter(Boolean);
-  if (off.length) { note = `There should be 9 of each colour. Right now there are ${off.join(', ')}.`; noteBad = true; return false; }
+  if (empty) { note = T('fill', { n: empty }); return false; }
+  const n = HEX.map((_, c) => S.state.filter(x => x === c).length), off = n.map((k, c) => k === 9 ? '' : `${Name(c)} ${k}`).filter(Boolean);
+  if (off.length) { note = T('nine', { list: off.join(', ') }); noteBad = true; return false; }
   let p = C.parse(S.state);
-  if (p.error) { const fit = C.fitRotations(S.state); if (fit) { lineUp(fit); shown = S.state; note = 'Some faces were turned, so I lined them up.'; return true; } }
-  if (p.error) { note = WHY[p.error]; noteBad = true; p.at.forEach(i => flags.add(i)); return false; }
-  note = 'The colours fit together as a real cube.'; return true;
+  if (p.error) { const fit = C.fitRotations(S.state); if (fit) { lineUp(fit); shown = S.state; note = T('turned'); return true; } }
+  if (p.error) { note = list10('why')[WHY.indexOf(p.error)]; noteBad = true; p.at.forEach(i => flags.add(i)); return false; }
+  note = T('ok'); return true;
 }
 function paintNet() {
   const spotAt = { 0: [1, 2], 4: [2, 1], 2: [2, 2], 1: [2, 3], 5: [2, 4], 3: [3, 2] };
-  $('net').innerHTML = Object.entries(spotAt).map(([f, [r, c]]) => `<div class="face" style="grid-row:${r};grid-column:${c}" aria-label="${NAME[f]} face">` + S.state.slice(f * 9, f * 9 + 9).map((v, k) => { const i = f * 9 + k; return `<button data-i="${i}" ${k === 4 ? 'disabled' : ''} class="${i === sel ? 'on' : ''} ${flags.has(i) ? 'flag' : ''}" style="background:${v === null ? '#4b483d' : HEX[v]}" aria-label="${NAME[f]} face, row ${Math.floor(k / 3) + 1}, column ${k % 3 + 1}: ${v === null ? 'empty' : NAME[v]}"></button>`; }).join('') + '</div>').join('');
-  $('paint').innerHTML = NAME.map((n, c) => `<button data-c="${c}">${swatch(c)}${cap(n)}<span class="soft">${S.state.filter(x => x === c).length} of 9</span></button>`).join('');
+  $('net').innerHTML = Object.entries(spotAt).map(([f, [r, c]]) => `<div class="face" style="grid-row:${r};grid-column:${c}" aria-label="${Name(f)}">` + S.state.slice(f * 9, f * 9 + 9).map((v, k) => { const i = f * 9 + k; return `<button data-i="${i}" ${k === 4 ? 'disabled' : ''} class="${i === sel ? 'on' : ''} ${flags.has(i) ? 'flag' : ''}" style="background:${v === null ? '#4b483d' : HEX[v]}" aria-label="${Name(f)} ${Math.floor(k / 3) + 1}-${k % 3 + 1}: ${v === null ? '?' : Name(v)}"></button>`; }).join('') + '</div>').join('');
+  $('paint').innerHTML = list10('col').map((n, c) => `<button data-c="${c}">${swatch(c)}${n}<span class="soft">${T('of9', { n: S.state.filter(x => x === c).length })}</span></button>`).join('');
   $('msg').textContent = note; $('msg').className = noteBad ? 'err' : '';
   paintShots(); shown = S.state; draw();
 }
 $('net').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; sel = +b.dataset.i; look(FACEVIEW[Math.floor(sel / 9)]); paintNet(); $('net').querySelector(`[data-i="${sel}"]`).focus(); };
 $('paint').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (sel === null) { sel = S.state.indexOf(null); if (sel < 0) { note = 'Tap the sticker you want to change first.'; noteBad = false; sel = null; paintNet(); return; } }
+  if (sel === null) { sel = S.state.indexOf(null); if (sel < 0) { note = T('tapFirst'); noteBad = false; sel = null; paintNet(); return; } }
   const c = +b.dataset.c, had = S.state[sel];
   S.state = S.state.slice(); S.state[sel] = c; S.painted[sel] = c; plan = null; S.idx = 0;
   if (had === null) { const n = S.state.indexOf(null); sel = n < 0 ? null : n; if (sel !== null) look(FACEVIEW[Math.floor(sel / 9)]); }
@@ -569,44 +578,18 @@ function shortSolve(state) {
     worker.postMessage({ id, state, ms: 700 });
   });
 }
-const TEXT = {
-  F: ['Turn the front side clockwise', 'Turn the front side anticlockwise'],
-  B: ['Turn the back side so its top edge goes left', 'Turn the back side so its top edge goes right'],
-  R: ['Turn the right side up, away from you', 'Turn the right side down, towards you'],
-  L: ['Turn the left side down, towards you', 'Turn the left side up, away from you'],
-  U: ['Turn the top layer to the left', 'Turn the top layer to the right'],
-  D: ['Turn the bottom layer to the right', 'Turn the bottom layer to the left'],
-  y: ['Turn the whole cube to the left', 'Turn the whole cube to the right']
-};
-const say = m => TEXT[m[0]][m.endsWith("'") ? 1 : 0] + (m.endsWith('2') ? ', 2 times' : ', 1 time');
-const STAGES = [
-  ['White cross', 'Build a white plus sign on the bottom, with each arm also matching the side centre next to it. There is no set pattern here. This is the shortest route from where your cube is now.'],
-  ['White corners', 'Drop the four white corners in between the arms. Bring a corner above its gap at the front right, see which way its white sticker faces, and use the matching short pattern. The bottom layer is then done.'],
-  ['Middle layer', 'Find an edge in the top layer with no yellow on it. Match its side colour to a centre, then send it down to the right or the left.'],
-  ['Yellow cross', 'Make a yellow plus sign on top. Repeat one pattern until the plus appears. You see a dot, then an L shape, then a line, then the plus.'],
-  ['Yellow top', 'Turn the corners until the whole top is yellow, using one pattern called the Sune. Repeat it if needed, turning the top layer between goes.'],
-  ['Place the corners', 'The top is yellow but its corners may be in the wrong order. This pattern moves three of them round and keeps the top yellow.'],
-  ['Place the last edges', 'Only the top edges are left. This pattern moves three of them round in a circle. One last turn of the top finishes the cube.']
-];
+const MV = 'FBRLUDy';
+const say = (m, W = L10) => put10((W.ui || W)[m.endsWith('2') ? 'x2' : 'x1'], { m: W.mv[MV.indexOf(m[0]) * 2 + (m.endsWith("'") ? 1 : 0)] });
 const how = s => {
-  const f = NAME[s.f], r = NAME[s.r], l = NAME[s.l], p = a => C.ALG[a].join(' ');
-  return ({
-    free: 'Watch how each white edge drops into place.',
-    insR: `White, ${f} and ${r} corner, white facing right. Pattern: ${p('insR')}`,
-    insF: `White, ${f} and ${r} corner, white facing you. Pattern: ${p('insF')}`,
-    insU: `White, ${f} and ${r} corner, white facing up. Pattern: ${p('insU')}`,
-    outC: `This white corner is in the bottom layer the wrong way. Lift it out first with ${p('insR')}`,
-    right: `${cap(f)} and ${r} edge, going down to the right. Pattern: ${p('right')}`,
-    left: `${cap(f)} and ${l} edge, going down to the left. Pattern: ${p('left')}`,
-    outE: `This edge is stuck in the wrong place. Push it up to the top with ${p('right')}`,
-    cross: `Pattern: ${p('cross')}`, sune: `Pattern: ${p('sune')}`, corners: `Pattern: ${p('corners')}`, edges: `Pattern: ${p('edges')}`, last: 'Line up the top layer and it is solved.'
-  })[s.alg];
+  const H = list10('how'), v = { f: low(s.f), r: low(s.r), l: low(s.l) }, p = a => ' ' + T('formula', { p: C.ALG[a].join(' ') });
+  const c = put10(H[1], v) + ' ';
+  return ({ free: H[0], insR: c + H[2] + p('insR'), insF: c + H[3] + p('insF'), insU: c + H[4] + p('insU'), outC: H[5] + p('insR'), right: put10(H[6], v) + p('right'), left: put10(H[7], v) + p('left'), outE: H[8] + p('right'), last: H[9] })[s.alg] || p(s.alg).trim();
 };
 async function startSolve(idx) {
   S.idx = idx || 0; stop(); show('solve');
   const key = S.state.join('');
   if (!plan || plan.key !== key || plan.mode !== S.mode) {
-    plan = null; $('sym').textContent = ''; $('say').textContent = 'Working out the turns…'; $('moves').textContent = ''; $('stagebox').hidden = true; $('ctl').inert = true; arrow = null; times(null); shown = S.state; draw();
+    plan = null; $('sym').textContent = ''; $('say').textContent = T('working'); $('moves').textContent = ''; $('stagebox').hidden = true; $('ctl').inert = true; arrow = null; times(null); shown = S.state; draw();
     const mode = S.mode, from = S.state;
     const steps = mode === 'learn' ? C.solveLearn(from) : [{ moves: await shortSolve(from) }];
     if (S.mode !== mode || S.state !== from || S.step !== 'solve') return;
@@ -621,9 +604,9 @@ function listMoves() {
   let out = '', stage = -1, last = -1;
   plan.moves.forEach((x, i) => {
     const s = plan.steps[x.k];
-    if (S.mode === 'learn' && s.stage !== stage) { stage = s.stage; last = x.k; out += `<h3>${STAGES[stage][0]}</h3>`; }
+    if (S.mode === 'learn' && s.stage !== stage) { stage = s.stage; last = x.k; out += `<h3>${lesson(stage + 2).name}</h3>`; }
     if (x.k !== last) { last = x.k; if (i) out += '<span class="gap"></span>'; }
-    out += `<button data-i="${i}" aria-label="Turn ${i + 1}: ${say(x.m)}">${x.m}</button>`;
+    out += `<button data-i="${i}" aria-label="${i + 1}: ${say(x.m)}">${x.m}</button>`;
   });
   $('moves').innerHTML = out;
 }
@@ -631,14 +614,14 @@ function refresh() {
   const n = plan.moves.length, i = S.idx, x = plan.moves[i];
   shown = plan.states[i]; arrow = x ? info(x.m) : null; turn = null; times(x ? x.m : null, 0);
   $('sym').textContent = x ? x.m : ''; $('sym').hidden = !x;
-  $('say').textContent = x ? say(x.m) + '.' : n ? 'Solved. Every side is back to one colour.' : 'This cube is already solved.';
-  $('count').textContent = x ? `Turn ${i + 1} of ${n}` : `${n} turns`;
+  $('say').textContent = x ? say(x.m) + dotEnd() : T(n ? 'solved' : 'already');
+  $('count').textContent = T(x ? 'turnOf' : 'turnsN', { i: i + 1, n });
   $('bar').firstElementChild.style.width = (n ? 100 * i / n : 100) + '%';
-  $('prev').disabled = !i; $('next').disabled = !x; $('play').disabled = !n; $('play').textContent = playing ? 'Pause' : x ? 'Play' : 'Replay';
+  $('prev').disabled = !i; $('next').disabled = !x; $('play').disabled = !n; $('play').textContent = T(playing ? 'pause' : x ? 'play' : 'replay');
   $('moves').querySelectorAll('button').forEach((b, k) => { b.className = k < i ? 'past' : k === i ? 'cur' : ''; });
   const s = x && plan.steps[x.k];
   $('stagebox').hidden = !(S.mode === 'learn' && s);
-  if (S.mode === 'learn' && s) { $('stName').textContent = `Stage ${s.stage + 1} of 7: ${STAGES[s.stage][0].toLowerCase()}`; $('stWhy').textContent = STAGES[s.stage][1]; $('stNow').textContent = how(s); }
+  if (S.mode === 'learn' && s) { $('stName').textContent = T('stage', { n: s.stage + 1, name: lesson(s.stage + 2).name }); $('stWhy').textContent = list10('st')[s.stage]; $('stNow').textContent = how(s); }
   hold(); save(); draw();
 }
 function step(d) {
@@ -647,16 +630,16 @@ function step(d) {
   const i = d > 0 ? S.idx : S.idx - 1, x = plan.moves[i];
   if (!x) return stop();
   if (d < 0) { arrow = null; playTurn(x.m, C.inverse(once(x.m)), S.speed * .6, () => { S.idx = i; refresh(); }); }
-  else playTurn(x.m, once(x.m), S.speed, () => { S.idx = i + 1; if (playing && S.idx >= plan.moves.length) playing = false; refresh(); if (playing) playT = setTimeout(() => step(1), 300 + S.speed * .6); });
+  else { const said = speak(say(x.m, words())); playTurn(x.m, once(x.m), S.speed, async () => { S.idx = i + 1; if (playing && S.idx >= plan.moves.length) playing = false; refresh(); if (playing && voiceOn()) { await said; if (S.idx !== i + 1 || finish) return; } if (playing) playT = setTimeout(() => step(1), 300 + S.speed * .6); }); }
 }
 let playT = 0, LT = 0;
-function stop() { playing = false; clearTimeout(playT); clearTimeout(LT); halt(); }
-$('next').onclick = () => { const p = playing; playing = false; clearTimeout(playT); step(1); if (p) $('play').textContent = 'Play'; };
+function stop() { playing = false; clearTimeout(playT); clearTimeout(LT); hush(); halt(); }
+$('next').onclick = () => { const p = playing; playing = false; clearTimeout(playT); step(1); if (p) $('play').textContent = T('play'); };
 $('prev').onclick = () => { playing = false; clearTimeout(playT); step(-1); };
 $('play').onclick = () => {
-  if (playing) { playing = false; clearTimeout(playT); $('play').textContent = 'Play'; return; }
+  if (playing) { playing = false; clearTimeout(playT); $('play').textContent = T('play'); return; }
   if (S.idx >= plan.moves.length) { S.idx = 0; refresh(); }
-  playing = true; $('play').textContent = 'Pause'; step(1);
+  playing = true; $('play').textContent = T('pause'); step(1);
 };
 $('moves').onclick = e => { const b = e.target.closest('button'); if (b) { stop(); S.idx = +b.dataset.i; refresh(); } };
 $('m-short').onclick = () => setMode('short'); $('m-learn').onclick = () => setMode('learn');
@@ -670,42 +653,50 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- lessons ---------- */
-const LES = window.LESSONS, cardCube = p => C.run(p.start, p.m);
+const cardCube = p => C.run(p.start, p.m);
 let P = null; // the animation on show: {p, i, going, own}
-const speedRow = () => '<div id="lspeeds" class="row small"><span style="font-weight:500">Speed</span>' + [[2600, 'Very slow'], [1600, 'Slow'], [900, 'Normal'], [400, 'Fast']].map(([v, n]) => `<button data-ms="${v}" style="font-size:14px;padding:6px 10px" aria-pressed="${v === S.speed}">${n}</button>`).join('') + '</div>';
+const speedRow = () => '<div id="lspeeds" class="row small"><span style="font-weight:500">' + T('speed') + '</span>' + [[2600, T('v1')], [1600, T('v2')], [900, T('v3')], [400, T('v4')]].map(([v, n]) => `<button data-ms="${v}" style="font-size:14px;padding:6px 10px" aria-pressed="${v === S.speed}">${n}</button>`).join('') + '</div>';
 function lessonView() {
   stop(); P = null; arrow = null; times(null); $('recentre').hidden = true;
   const { tab, i } = S.lesson, box = $('lview');
   if (i === 'free') return freeView();
   if (i !== null) return stepView();
   shown = C.solved(); look(HOME); hold(); draw();
-  const seg = `<div class="seg"><button data-tab="list" aria-pressed="${tab === 'list'}">Lessons</button><button data-tab="rules" aria-pressed="${tab === 'rules'}">Rules and formulas</button></div>`;
+  const seg = `<div class="seg"><button data-tab="list" aria-pressed="${tab === 'list'}">${T('segL')}</button><button data-tab="rules" aria-pressed="${tab === 'rules'}">${T('segR')}</button></div>`;
   if (tab === 'rules') {
-    box.innerHTML = seg + `<div><h2>Rules that always help</h2><ul id="rules" style="margin-top:12px">${RULES.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul></div>
-      <div><h2>What you see, what you do</h2><p class="soft" style="margin-top:6px">Find your stage, match what you see, and do the turns from left to right. A mark (') means the other direction. A 2 means do that turn 2 times.</p></div>` +
-      SHEET.map(([n, rows]) => `<div><h3 style="padding-bottom:8px">${n}</h3>${rows.map(([see, f, l, k]) => `<div class="f"><span>${see}</span><div class="x"><strong>${f}</strong><button data-go="${l},${k}" aria-label="Watch ${f}">Watch</button></div></div>`).join('')}</div>`).join('');
+    let row = 0;
+    box.innerHTML = seg + `<div><h2>${T('rulesH')}</h2><ul id="rules" style="margin-top:12px">${(L10.rules ? RULES.map((_, n) => [L10.rules[2 * n], L10.rules[2 * n + 1]]) : RULES).map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul></div>
+      <div><h2>${T('seeH')}</h2><p class="soft" style="margin-top:6px">${T('seeT')}</p></div>` +
+      SHEET.map(([, rows], n) => `<div><h3 style="padding-bottom:8px">${lesson(n + 2).name}</h3>${rows.map(([see, f, l, k]) => `<div class="f"><span>${L10.see ? L10.see[row++] : see}</span><div class="x"><strong>${f}</strong><button data-go="${l},${k}" aria-label="${T('watch')} ${f}">${T('watch')}</button></div></div>`).join('')}</div>`).join('');
   } else {
     const face = l => cardCube(LES[l].steps[l === 2 || l === 3 ? 0 : LES[l].steps.length - 1]).slice(...(l === 2 || l === 3 ? [27, 36] : l === 4 ? [18, 27] : [0, 9]));
-    box.innerHTML = seg + `<div><h2>Learn to solve it yourself</h2><p class="soft" style="margin-top:6px">Nine short lessons, from what the pieces are to the last turn. Watch each move on the cube, then try it yourself. No scanning needed.</p></div><div id="llist">` +
-      LES.map((l, n) => `<button data-go="${n},0"><span class="pic">${face(n).map(c => `<i style="background:${c === null ? '#4b483d' : HEX[c]}"></i>`).join('')}</span><span><b>${l.name}</b><small>${l.sub}</small></span><span class="done">${S.done.includes(n) ? 'Done' : ''}</span></button>`).join('') +
-      `<button data-go="free,0"><span class="pic">${[0, 1, 2, 3, 4, 5, 0, 1, 2].map(c => `<i style="background:${HEX[c]}"></i>`).join('')}</span><span><b>Practise freely</b><small>Turn a cube on screen however you like</small></span><span></span></button></div>`;
+    box.innerHTML = seg + `<div><h2>${T('lH')}</h2><p class="soft" style="margin-top:6px">${T('lT')}</p></div><div id="llist">` +
+      LES.map((l, n) => `<button data-go="${n},0"><span class="pic">${face(n).map(c => `<i style="background:${c === null ? '#4b483d' : HEX[c]}"></i>`).join('')}</span><span><b>${lesson(n).name}</b><small>${lesson(n).sub}</small></span><span class="done">${S.done.includes(n) ? T('done') : ''}</span></button>`).join('') +
+      `<button data-go="free,0"><span class="pic">${[0, 1, 2, 3, 4, 5, 0, 1, 2].map(c => `<i style="background:${HEX[c]}"></i>`).join('')}</span><span><b>${T('freeH')}</b><small>${T('freeS')}</small></span><span></span></button></div>`;
   }
 }
 function stepView() {
   const { i, k } = S.lesson, L = LES[i], p = L.steps[k], last = k === L.steps.length - 1;
   P = { p, i: 0, going: false, own: false };
-  $('lview').innerHTML = `<div class="row" style="justify-content:space-between"><button class="link" data-back>All lessons</button><span class="soft small">${L.name}, ${k + 1} of ${L.steps.length}</span></div>
-    <div id="lwords"><div><h2>${p.h}</h2><p style="margin-top:8px">${p.t}</p></div><p id="lsay" role="status"></p><div class="two"><button id="lplay"></button><button id="lown">Try it myself</button></div><div class="pad" id="lpad" hidden></div>${speedRow()}<div class="seqs" id="lseq"></div></div>
-    <div class="two"><button data-step="-1" ${i || k ? '' : 'disabled'}>Previous</button><button class="main" data-step="1">${last ? i === LES.length - 1 ? 'Finish' : 'Next lesson' : 'Next'}</button></div>`;
+  const w = lesson(i).steps[k];
+  $('lview').innerHTML = `<div class="row" style="justify-content:space-between"><button class="link" data-back>${T('allL')}</button><span class="soft small">${lesson(i).name} ${k + 1}/${L.steps.length}</span></div>
+    <div id="lwords"><div><h2>${w.h}</h2><p style="margin-top:8px">${w.t}</p></div><p id="lsay" role="status"></p><div class="two"><button id="lplay"></button><button id="lown"></button></div><div class="pad" id="lpad" hidden></div>${speedRow()}<div class="seqs" id="lseq"></div></div>
+    <div class="two"><button data-step="-1" ${i || k ? '' : 'disabled'}>${T('prev')}</button><button class="main" data-step="1">${T(last ? i === LES.length - 1 ? 'finish' : 'nextL' : 'nextS')}</button></div>`;
   shown = p.start; look(p.view || HOME); lessonDraw(); save();
-  if (!calm) LT = setTimeout(lessonPlay, 1300);
+  lessonStart();
+}
+// With the guide on: say the words of the step, then play it, saying each turn as it happens.
+async function lessonStart() {
+  const me = P, { i, k } = S.lesson, w = lesson(i, words()).steps[k];
+  if (!voiceOn() || findVoice() === null) { if (!calm) LT = setTimeout(lessonPlay, 1300); return; }
+  if (await speak(w.h + (/^zh|^ja|^yue/.test(speaks()) ? '。' : '. ') + w.t) && P === me && !me.going && !me.own && !me.i && !calm) LT = setTimeout(lessonPlay, 400);
 }
 function lessonDraw(msg) {
   const { p, i, own } = P, m = p.m[i];
   arrow = m ? info(m) : null; times(m || null, 0);
-  $('lsay').textContent = msg || (m ? (own ? `Your turn: ${m}. ` : '') + say(m) + '.' : own ? 'You did it, every turn in the right order.' : 'That is the whole move. Watch it again or try it yourself.');
-  $('lplay').textContent = P.going ? 'Pause' : !own && i > 0 && m ? 'Carry on' : i || own ? 'Watch again' : 'Watch';
-  $('lown').textContent = own ? 'Start over' : 'Try it myself';
+  $('lsay').textContent = msg || (m ? (own ? T('yours', { m }) + ' ' : '') + say(m) + dotEnd() : T(own ? 'did' : 'whole'));
+  $('lplay').textContent = T(P.going ? 'pause' : !own && i > 0 && m ? 'carry' : i || own ? 'again' : 'watch');
+  $('lown').textContent = T(own ? 'over' : 'own');
   $('lseq').innerHTML = p.m.map((x, n) => `<span class="${n < i ? 'past' : n === i ? 'cur' : ''}">${x}</span>`).join('');
   hold(); draw();
 }
@@ -714,18 +705,20 @@ function lessonPlay() {
   clearTimeout(LT);
   if (P.own || P.i >= P.p.m.length) { halt(); P.own = false; P.i = 0; shown = P.p.start; $('lpad').hidden = true; }
   P.going = true; lessonDraw();
-  const me = P, m = P.p.m[P.i];
-  playTurn(m, once(m), S.speed, () => {
+  const me = P, m = P.p.m[P.i], said = speak(say(m, words()));
+  playTurn(m, once(m), S.speed, async () => {
     if (P !== me) return;
     shown = C.run(me.p.start, me.p.m.slice(0, ++me.i));
     const more = me.i < me.p.m.length, on = me.going;
     if (!more) me.going = false;
     lessonDraw();
-    if (more && on) LT = setTimeout(lessonPlay, 200 + S.speed * .4);
+    const at = me.i;
+    if (voiceOn()) { await said; if (P !== me || me.i !== at || me.own) return; if (!more && on) speak((words().ui || words()).whole); }
+    if (more && on && me.going) LT = setTimeout(lessonPlay, 200 + S.speed * .4);
   });
 }
 function lessonOwn() {
-  clearTimeout(LT); halt(); P.own = true; P.going = false; P.i = 0; shown = P.p.start;
+  clearTimeout(LT); hush(); halt(); P.own = true; P.going = false; P.i = 0; shown = P.p.start;
   const need = [...new Set(P.p.m)], all = need.length < 4 ? [...new Set(need.flatMap(m => [m, C.inverse(m)]))] : need;
   $('lpad').innerHTML = all.sort().map(m => `<button data-m="${m}" aria-label="${m}: ${say(m)}">${m}</button>`).join(''); $('lpad').hidden = false;
   lessonDraw();
@@ -734,19 +727,19 @@ function lessonTap(m) {
   if (finish) finish();
   const want = P.p.m[P.i];
   if (!want) return;
-  if (m !== want) return lessonDraw(`Not ${m} this time. Next is ${want}: ${say(want).toLowerCase()}.`);
+  if (m !== want) return lessonDraw(T('notThis', { m, w: want }) + ' ' + say(want) + dotEnd());
   const me = P;
-  playTurn(m, once(m), Math.min(S.speed, 700), () => { if (P !== me) return; shown = C.run(me.p.start, me.p.m.slice(0, ++me.i)); lessonDraw(); });
+  playTurn(m, once(m), Math.min(S.speed, 700), () => { if (P !== me) return; if (me.i + 1 === me.p.m.length) speak((words().ui || words()).did); shown = C.run(me.p.start, me.p.m.slice(0, ++me.i)); lessonDraw(); });
 }
 let free = null;
 function freeView() {
   free = free || { s: C.solved(), log: [] };
-  $('lview').innerHTML = `<div class="row"><button class="link" data-back>All lessons</button></div><div><h2>Practise freely</h2><p class="soft" style="margin-top:6px">Tap a letter to turn that side. Try mixing it with a few turns and finding your way back.</p></div><p id="lsay" role="status"></p>
+  $('lview').innerHTML = `<div class="row"><button class="link" data-back>${T('allL')}</button></div><div><h2>${T('freeH')}</h2><p class="soft" style="margin-top:6px">${T('freeT')}</p></div><p id="lsay" role="status"></p>
     <div class="pad" id="fpad" style="grid-template-columns:repeat(6,minmax(0,1fr))">${['', "'"].flatMap(x => ['R', 'L', 'U', 'D', 'F', 'B'].map(f => f + x)).map(m => `<button style="padding:4px" data-f="${m}" aria-label="${m}: ${say(m)}">${m}</button>`).join('')}</div>
-    <div class="row"><button data-free="undo">Undo</button><button data-free="mix3">Mix 3 turns</button><button data-free="mix">Mix fully</button><button data-free="reset">Reset</button></div>`;
+    <div class="row"><button data-free="undo">${T('undo')}</button><button data-free="mix3">${T('mix3')}</button><button data-free="mix">${T('mix')}</button><button data-free="reset">${T('reset2')}</button></div>`;
   look(HOME); freeDraw(); save();
 }
-function freeDraw(m) { shown = free.s; arrow = null; times(null); $('lsay').textContent = C.isSolved(free.s) ? (free.log.length ? 'Solved. Every side is one colour.' : 'The cube is solved. Give it a turn.') : m ? `${m}: ${say(m).toLowerCase()}.` : 'Mixed. Your turn.'; hold(); draw(); }
+function freeDraw(m) { shown = free.s; arrow = null; times(null); $('lsay').textContent = C.isSolved(free.s) ? T('fSolved') : m ? `${m}: ${say(m)}` : T('fMixed'); hold(); draw(); }
 function freeTurn(m, undo) {
   if (finish) finish();
   shown = free.s; arrow = info(m);
@@ -767,7 +760,7 @@ $('lview').onclick = e => {
     halt(); free = { s: d.free === 'reset' ? C.solved() : C.run(C.solved(), C.scramble(d.free === 'mix' ? 22 : 3)), log: [] }; freeDraw();
   }
   else if (b.id === 'lown') lessonOwn();
-  else if (b.id === 'lplay') { if (P.going) { P.going = false; clearTimeout(LT); $('lplay').textContent = 'Carry on'; } else { if (finish) finish(); lessonPlay(); } }
+  else if (b.id === 'lplay') { if (P.going) { P.going = false; clearTimeout(LT); hush(); $('lplay').textContent = T('carry'); } else { if (finish) finish(); lessonPlay(); } }
   else if (d.step) {
     let { i, k } = S.lesson; k += +d.step;
     if (k >= LES[i].steps.length) { if (!S.done.includes(i)) S.done = S.done.concat(i); i = i === LES.length - 1 ? null : i + 1; k = 0; }
@@ -778,7 +771,7 @@ $('lview').onclick = e => {
 
 /* ---------- moving between steps ---------- */
 function hold() {
-  $('holdText').textContent = S.step === 'learn' ? (shown[4] === 0 ? `Yellow on top, ${NAME[shown[22]]} facing you` : '') : S.demo && S.step === 'photos' ? 'Example cube' : S.step === 'solve' && plan ? `Hold it with yellow on top, ${NAME[plan.states[S.idx][22]]} facing you` : S.step === 'photos' && pic ? `Reading the ${NAME[face]} face` : 'Yellow on top, green in front';
+  $('holdText').textContent = S.step === 'learn' ? (shown[4] === 0 ? T('holdIt', { c: low(shown[22]) }) : '') : S.demo && S.step === 'photos' ? T('exLabel') : S.step === 'photos' && pic ? T('reading', { c: low(face) }) : T('holdIt', { c: low(S.step === 'solve' && plan ? plan.states[S.idx][22] : 2) });
 }
 function show(t) {
   stop(); S.step = t; document.body.dataset.step = t; arrow = null; times(null);
@@ -797,13 +790,81 @@ $('toLessons').onclick = () => show('learn');
 $('stLesson').onclick = () => { S.lesson = { tab: 'list', i: plan.steps[plan.moves[S.idx].k].stage + 2, k: 0 }; show('learn'); };
 $('tab-solve').onclick = () => { endDemo(); if (check()) startSolve(S.idx); else show('check'); };
 
+/* ---------- language and spoken guide ---------- */
+const NEEDS = { yue: ['zh-HK', ['zh-hk', 'yue', 'zh-hant-hk']], en: ['en-US', ['en']], 'zh-Hans': ['zh-CN', ['zh-cn', 'cmn-hans', 'zh-hans-cn', 'cmn', 'zh-tw']], 'zh-Hant': ['zh-TW', ['zh-tw', 'cmn-hant', 'zh-hant-tw', 'zh-cn', 'cmn']], ja: ['ja-JP', ['ja']], ko: ['ko-KR', ['ko']], es: ['es-ES', ['es']], de: ['de-DE', ['de']], nl: ['nl-NL', ['nl']], th: ['th-TH', ['th']], fr: ['fr-FR', ['fr']] };
+const synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? speechSynthesis : null;
+const dotEnd = () => /^(zh|ja)/.test(lang) ? '。' : lang === 'th' ? '' : '.';
+const speaks = () => S.voice === 'yue' ? 'yue' : lang;
+const words = () => S.voice === 'yue' && LANG.yue || L10;
+const voiceOn = () => synth && !silent && S.voice !== 'off';
+function findVoice() {
+  const vs = synth ? synth.getVoices() : [], want = NEEDS[speaks()][1];
+  for (const w of want) { const hit = vs.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(w)); if (hit.length) return hit.find(v => /premium|enhanced|natural|google/i.test(v.name)) || hit.find(v => v.default) || hit[0]; }
+  return vs.length ? null : undefined; // undefined: the device has not listed its voices, so just try
+}
+// Letters are read one by one, and the small mark gets its spoken name.
+const aloud = s => { const W = words(), pr = (W.ui || W).prime; return s.replace(/(?<![A-Za-zÀ-ÿ'])[RLUDFB](?:2|')?(?: [RLUDFB](?:2|')?)*(?![A-Za-zÀ-ÿ'])/g, x => x.split(' ').map(m => m.endsWith("'") ? `${m[0]} ${pr}` : m.endsWith('2') ? `${m[0]} 2` : m).join(', ')); };
+let talk = 0, keep = null, silent = false; // silent: this device accepted speech but nothing was said
+function hush() { talk++; if (synth && (synth.speaking || synth.pending)) synth.cancel(); }
+function speak(text) { // resolves when it has been said, or when it is clear that it will not be
+  hush();
+  const id = talk;
+  if (!voiceOn()) return Promise.resolve();
+  const v = findVoice();
+  if (v === null) return Promise.resolve();
+  return new Promise(ok => {
+    const u = keep = new SpeechSynthesisUtterance(aloud(text));
+    u.lang = v ? v.lang : NEEDS[speaks()][0]; if (v) u.voice = v;
+    u.rate = S.speed >= 2600 ? .8 : S.speed >= 1600 ? .92 : S.speed >= 900 ? 1.05 : 1.25;
+    let began = false;
+    const end = () => { clearTimeout(a); clearTimeout(b); ok(id === talk); };
+    const a = setTimeout(() => { if (!began && !synth.speaking) { if (navigator.userActivation?.hasBeenActive !== false) { silent = true; voiceMenu(); } end(); } }, 2500), b = setTimeout(end, 5000 + text.length * 260);
+    u.onstart = () => { began = true; }; u.onend = u.onerror = end;
+    synth.speak(u);
+  });
+}
+function voiceMenu() {
+  const zh = lang.startsWith('zh');
+  if (!zh && S.voice === 'yue') S.voice = 'on';
+  $('voice').innerHTML = (zh ? [['yue', T('yue')], ['on', T('cmn')]] : [['on', T('on')]]).concat([['off', T('off')]]).map(([v, n]) => `<option value="${v}">${T('voice')}: ${n}</option>`).join('');
+  $('voice').value = S.voice; $('voice').setAttribute('aria-label', T('voice')); $('voiceBox').hidden = !synth;
+  const none = synth && S.voice !== 'off' && (silent || findVoice() === null);
+  $('voiceNote').hidden = !none; $('voiceNote').textContent = none ? T('noVoice') : '';
+}
+if (synth) synth.onvoiceschanged = () => voiceMenu();
+addEventListener('pagehide', hush);
+const loadWords = k => LANG[k] ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = `lang/${k}.js`; s.onload = ok; s.onerror = no; document.head.append(s); });
+const guessLang = () => { for (const x of navigator.languages || []) { const l = x.toLowerCase(); if (/^(zh|yue)/.test(l)) return /hans|cn|sg/.test(l) ? 'zh-Hans' : /hant|tw|hk|mo|yue/.test(l) ? 'zh-Hant' : 'zh-Hans'; const s = l.slice(0, 2); if (NEEDS[s]) return s; } return 'en'; };
+const guessVoice = k => k === 'zh-Hant' && !(navigator.languages || []).some(x => /tw/i.test(x)) ? 'yue' : 'on';
+async function setLang(k) {
+  try { await loadWords(k); if (k.startsWith('zh')) await loadWords('yue'); } catch { k = 'en'; }
+  lang = S.lang = k; L10 = LANG[k]; document.documentElement.lang = k; $('lang').value = k;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); });
+  $('letters').innerHTML = ['R', 'L', 'U', 'D', 'F', 'B', 'y'].map((m, i) => `<span><b>${m}</b>${list10('let')[i]}</span>`).join('');
+  voiceMenu();
+}
+$('lang').onchange = async e => {
+  const k = e.target.value; stop(); silent = false;
+  if (S.voice !== 'off') S.voice = guessVoice(k);
+  await setLang(k); $('photoErr').textContent = '';
+  if (pic && S.step === 'photos') { pickFace(face); save(); return; }
+  if (note) check();
+  if (S.step === 'solve' && plan) { listMoves(); refresh(); } else show(S.step);
+};
+$('voice').onchange = e => {
+  hush(); silent = false; S.voice = e.target.value; voiceMenu(); save();
+  if (S.step === 'learn' && P) { stop(); P.going = P.own = false; P.i = 0; shown = P.p.start; $('lpad').hidden = true; lessonDraw(); lessonStart(); }
+  else if (S.step === 'solve' && plan && plan.moves[S.idx]) speak(say(plan.moves[S.idx].m, words()));
+};
+
 /* ---------- keep the cube between visits ---------- */
-const pack = () => ({ state: S.state, samples: S.samples, painted: S.painted, step: S.step, mode: S.mode, idx: S.idx, demo: S.demo, speed: S.speed, lesson: S.lesson, done: S.done });
+const pack = () => ({ state: S.state, samples: S.samples, painted: S.painted, step: S.step, mode: S.mode, idx: S.idx, demo: S.demo, speed: S.speed, lesson: S.lesson, done: S.done, lang: S.lang, voice: S.voice });
 function save() { try { localStorage.setItem('cube-coach', JSON.stringify(pack())); } catch {} }
-function start(d) {
+async function start(d) {
   if (!d || !d.state) try { d = JSON.parse(localStorage.getItem('cube-coach')); } catch {}
   if (d && Array.isArray(d.state) && d.state.length === 54) Object.assign(S, d);
-  modes(); speeds();
+  if (!S.voice) S.voice = guessVoice(S.lang || guessLang());
+  modes(); speeds(); await setLang(S.lang || guessLang());
   if (S.step === 'solve' && check()) startSolve(S.idx); else show(S.step === 'solve' ? 'check' : S.step);
 }
 start();
