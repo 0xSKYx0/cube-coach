@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cube coach</title>
-<meta name="description" content="A Rubik's Cube solver and teacher. Upload a video or photos of the six faces, check the colours it read, then follow the turns on a 3D cube with arrows, as a short solution or stage by stage. Nine animated, spoken lessons and a formula sheet teach the layer method. In 10 languages, with Cantonese and Mandarin. Large black cube on a yellow ground beside a control panel. Also: cube solver, cube tutor, speedcube helper.">
+<meta name="description" content="A Rubik's Cube solver and teacher. Upload a video or photos of the six faces, check the colours it read, then follow the turns on a 3D cube with arrows, as a short solution or stage by stage. Nine animated, spoken lessons and a formula sheet teach the layer method. In 11 languages, with Cantonese and Mandarin. Large black cube on a yellow ground beside a control panel. Also: cube solver, cube tutor, speedcube helper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
@@ -53,7 +53,7 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 :lang(th){line-height:1.7}:lang(ko){word-break:keep-all}#tabs{overflow-x:auto}#tabs button{flex:none}
 @media(max-width:460px){#ctl button{padding-inline:6px;font-size:15px}#speeds{grid-template-columns:repeat(4,minmax(0,1fr))!important}#speeds span{grid-column:1/-1}#speeds button{font-size:13px!important}#paint{gap:5px!important}#paint button{font-size:12px!important;padding-inline:0!important;min-width:0}#tabs button{padding-inline:7px;font-size:15px}#prefs{justify-content:space-between}#prefs label>span{display:none}#prefs label{flex:1}#prefs select{width:100%;max-width:none}}
 </style>
-<div id="prefs"><label><span data-t="lang">Language</span><select id="lang" aria-label="Language"><option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="es">Español</option><option value="de">Deutsch</option><option value="nl">Nederlands</option><option value="th">ไทย</option><option value="fr">Français</option></select></label>
+<div id="prefs"><label><span data-t="lang">Language</span><select id="lang" aria-label="Language"><option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="es">Español</option><option value="de">Deutsch</option><option value="nl">Nederlands</option><option value="th">ไทย</option><option value="fr">Français</option><option value="it">Italiano</option></select></label>
 <label id="voiceBox"><span data-t="voice">Spoken guide</span><select id="voice"></select></label><button class="link" id="noSnd" data-t="noSnd" aria-expanded="false">No sound?</button></div>
 <div id="vhelp" hidden><h3 data-t="hT"></h3><p id="voiceNote" hidden></p><ol id="vsteps"></ol><div class="row"><button class="main" id="vtest" data-t="test"></button></div></div>
 <div id="tabs" role="tablist" aria-label="Steps">
@@ -792,7 +792,7 @@ $('stLesson').onclick = () => { S.lesson = { tab: 'list', i: plan.steps[plan.mov
 $('tab-solve').onclick = () => { endDemo(); if (check()) startSolve(S.idx); else show('check'); };
 
 /* ---------- language and spoken guide ---------- */
-const NEEDS = { yue: ['zh-HK', ['zh-hk', 'yue', 'zh-hant-hk']], en: ['en-US', ['en']], 'zh-Hans': ['zh-CN', ['zh-cn', 'cmn-hans', 'zh-hans-cn']], 'zh-Hant': ['zh-TW', ['zh-tw', 'cmn-hant', 'zh-hant-tw']], ja: ['ja-JP', ['ja']], ko: ['ko-KR', ['ko']], es: ['es-ES', ['es']], de: ['de-DE', ['de']], nl: ['nl-NL', ['nl']], th: ['th-TH', ['th']], fr: ['fr-FR', ['fr']] };
+const NEEDS = { yue: ['zh-HK', ['zh-hk', 'yue', 'zh-hant-hk']], en: ['en-US', ['en']], 'zh-Hans': ['zh-CN', ['zh-cn', 'cmn-hans', 'zh-hans-cn']], 'zh-Hant': ['zh-TW', ['zh-tw', 'cmn-hant', 'zh-hant-tw']], ja: ['ja-JP', ['ja']], ko: ['ko-KR', ['ko']], es: ['es-ES', ['es']], de: ['de-DE', ['de']], nl: ['nl-NL', ['nl']], th: ['th-TH', ['th']], fr: ['fr-FR', ['fr']], it: ['it-IT', ['it']] };
 const synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? speechSynthesis : null;
 const dotEnd = () => /^(zh|ja)/.test(lang) ? '。' : lang === 'th' ? '' : '.';
 const speaks = () => S.voice === 'yue' ? 'yue' : lang;

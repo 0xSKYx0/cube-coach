@@ -10,7 +10,7 @@ A web app that solves a Rubik's Cube from a video or photos and teaches the turn
 
 The Lessons tab teaches the method from zero, with animations, a formula sheet and a cube to practise on.
 
-It works in Traditional and Simplified Chinese, English, Japanese, Korean, Spanish, German, Dutch, Thai and French. A spoken guide reads the lessons and turns aloud, with Cantonese or Mandarin for Chinese. It uses the voices installed on the device.
+It works in Traditional and Simplified Chinese, English, Japanese, Korean, Spanish, German, Dutch, Thai, French and Italian. A spoken guide reads the lessons and turns aloud, with Cantonese or Mandarin for Chinese. It uses the voices installed on the device.
 
 Videos and photos are read in your browser and are not uploaded.
 
