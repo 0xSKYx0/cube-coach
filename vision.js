@@ -199,7 +199,11 @@
         for (const w of [.2, .5, .05]) if (fits(classify(flat, w).state)) return { faces, valid: true, mirrored };
       }
     }
-    if (sets.length) return { faces: name(sets[0]), valid: false, mirrored: false };
+    if (sets.length) { // a view seen far less often than the others is a blurry in-between, not a face
+      const n = sets[0].map(g => g.n).sort((a, b) => a - b), all = name(sets[0]), faces = {};
+      for (const f in all) if (sets[0].find(g => g.best === all[f]).n >= .4 * n[3]) faces[f] = all[f];
+      return { faces, valid: false, mirrored: false };
+    }
     const some = [];
     for (const g of pool) if ((g.n > 1 || groups.length < 6) && some.length < 6 && apart(some.concat(g))) some.push(g);
     return { faces: name(some), valid: false, mirrored: false };
