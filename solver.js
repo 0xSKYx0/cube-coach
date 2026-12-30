@@ -372,7 +372,7 @@
     return out;
   }
 
-  root.Cube = { ROT, FACES, NORMALS, STICKERS, ALG, move, run, solved, isSolved, inverse, parse, fitRotations, solveShort, solveLearn, scramble, tables };
+  root.Cube = { ROT, CORNERS, EDGES, FACES, NORMALS, STICKERS, ALG, move, run, solved, isSolved, inverse, parse, fitRotations, solveShort, solveLearn, scramble, tables };
 
   if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) {
     root.onmessage = e => {

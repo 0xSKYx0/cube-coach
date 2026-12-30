@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cube coach</title>
-<meta name="description" content="A Rubik's Cube solver and teacher. Upload a video or photos of the six faces, check the colours it read, then follow the turns on a 3D cube with arrows, either as a short solution of about 20 turns or stage by stage with the beginner layer method. Large black cube on a yellow ground beside a control panel. Also: cube solver, cube tutor, speedcube helper.">
+<meta name="description" content="A Rubik's Cube solver and teacher. Upload a video or photos of the six faces, check the colours it read, then follow the turns on a 3D cube with arrows, as a short solution or stage by stage. Nine animated lessons and a formula sheet teach the beginner layer method. Large black cube on a yellow ground beside a control panel. Also: cube solver, cube tutor, speedcube helper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
@@ -27,10 +27,10 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 #cube{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #stage{grid-template-rows:auto auto minmax(0,1fr) auto}#cube{grid-row:3}#hold{grid-row:4}
 #times{grid-row:2;justify-self:start;margin-top:8px;background:#14130f;color:#fff;border-radius:99px;padding:7px 16px 7px 12px;font-weight:700;font-size:17px;line-height:1.2;display:flex;gap:10px;align-items:center}#pips{display:flex;gap:5px}#pips i{width:16px;height:16px;border-radius:50%;border:3px solid #fff}#pips i.on{background:#fff}
-@media(max-width:879px){body[data-step=solve] #stage h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body[data-step=solve] #times{margin-top:0}}
+@media(max-width:879px){body:is([data-step=solve],[data-step=learn]) #stage h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body:is([data-step=solve],[data-step=learn]) #times{margin-top:0}}
 @media(min-width:880px){#times{font-size:22px;margin-top:18px}}
 #hold{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:500;font-size:15px;min-height:32px}
-@media(max-width:879px){body:not([data-step=solve]) #stage{position:static}body.reading[data-step=photos] #stage{display:none}#photo{max-height:50vh!important}}
+@media(max-width:879px){body:not([data-step=solve]):not([data-step=learn]) #stage{position:static}body.reading[data-step=photos] #stage{display:none}#photo{max-height:50vh!important}}
 #hold button{background:#14130f;color:#fff;min-height:44px;font-size:14px;padding:6px 12px}
 #panel{padding:18px 16px 40px;max-width:680px;width:100%;margin-inline:auto}
 #tabs{display:flex;gap:6px;margin-bottom:22px;border-bottom:1px solid var(--line)}
@@ -47,7 +47,7 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 </section>
 <main id="panel">
 <div id="tabs" role="tablist" aria-label="Steps">
-  <button role="tab" id="tab-photos">Scan</button><button role="tab" id="tab-check">Colours</button><button role="tab" id="tab-solve">Turns</button>
+  <button role="tab" id="tab-photos">Scan</button><button role="tab" id="tab-check">Colours</button><button role="tab" id="tab-solve">Turns</button><button role="tab" id="tab-learn">Lessons</button>
 </div>
 
 <style>
@@ -75,7 +75,7 @@ section[role=tabpanel]{display:grid;gap:18px}
       <p id="photoErr" class="err" role="alert"></p>
     </div>
     <div id="slots"></div>
-    <div class="row"><button class="link" id="example">Try it with an example cube</button></div>
+    <div class="row"><button id="toLessons">New to the cube? Start the lessons</button><button class="link" id="example">Try it with an example cube</button></div>
   </div>
   <div id="watch" hidden style="display:grid;gap:14px">
     <div><h2>Reading your video</h2><p class="soft" style="margin-top:6px" id="watchText" role="status"></p></div>
@@ -120,7 +120,7 @@ section[role=tabpanel]{display:grid;gap:18px}
 #stagebox{background:var(--fill);border-radius:14px;padding:16px;display:grid;gap:8px}
 #moves{display:flex;flex-wrap:wrap;gap:6px}#moves button{min-width:46px;min-height:44px;padding:4px 8px;font-weight:700}#moves .past{opacity:.45}#moves .cur{background:var(--ink);color:var(--bg)}
 #moves h3{flex:1 0 100%;margin-top:10px}#moves .gap{width:10px}
-#speeds{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:15px}#speeds span{padding-right:6px;font-weight:500}#speeds button{padding:6px 2px;font-size:14px;min-height:44px}#speeds button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#speeds{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:15px}#speeds span{padding-right:6px;font-weight:500}#speeds button{padding:6px 2px;font-size:14px;min-height:44px}#speeds button[aria-pressed=true],#lspeeds button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 #letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 20px;margin-top:10px}#letters b{display:inline-block;width:2.2em;font-weight:800}
 </style>
@@ -131,18 +131,33 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer
   <div id="speeds" role="group" aria-label="Speed"><span>Speed</span><button data-ms="2600">Very slow</button><button data-ms="1600">Slow</button><button data-ms="900">Normal</button><button data-ms="400">Fast</button></div>
   <div id="bar"><i></i></div>
   <div class="row small" style="justify-content:space-between"><span id="count" class="soft"></span></div>
-  <div id="stagebox" hidden><h3 id="stName"></h3><p id="stWhy"></p><p id="stNow" style="font-weight:500"></p></div>
+  <div id="stagebox" hidden><h3 id="stName"></h3><p id="stWhy"></p><p id="stNow" style="font-weight:500"></p><button class="link" id="stLesson" style="justify-self:start">Watch the lesson for this stage</button></div>
   <div id="moves"></div>
   <details><summary>What the letters mean</summary>
     <p style="margin-top:8px">Each letter is one side of the cube. A plain letter is a quarter turn clockwise, as if you were looking straight at that side. A mark (') means anticlockwise. A 2 means do the turn 2 times.</p>
     <div id="letters"><span><b>R</b>Right side</span><span><b>L</b>Left side</span><span><b>U</b>Top layer (up)</span><span><b>D</b>Bottom layer (down)</span><span><b>F</b>Front side</span><span><b>B</b>Back side</span><span><b>y</b>Turn the whole cube</span></div>
   </details>
 </section>
+
+<style>
+#lview,#lwords{display:grid;gap:18px}.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:12px;padding:4px}.seg button{background:none}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#llist{display:grid;gap:8px}#llist button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;padding:10px 14px 10px 10px}
+#llist b{display:block;font-size:17px}#llist small{font-size:14px;color:var(--soft)}#llist .done{color:var(--blue);font-weight:700;font-size:14px}
+.pic{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#14130f;padding:3px;border-radius:6px;width:44px;aspect-ratio:1}.pic i{border-radius:2px}
+.seqs{display:flex;flex-wrap:wrap;gap:6px}.seqs span{min-width:42px;text-align:center;background:var(--fill);border-radius:8px;padding:8px;font-weight:700}.seqs .past{opacity:.45}.seqs .cur{background:var(--ink);color:var(--bg)}
+#lsay{min-height:50px;font-size:18px;font-weight:500;line-height:1.35}
+.pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.pad button{font-weight:800;font-size:19px;min-height:52px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rules{display:grid;gap:12px;margin:0;padding:0;list-style:none}#rules b{display:block}
+.f{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}.f .x{display:flex;gap:12px;align-items:center;justify-content:space-between}.f strong{font-size:21px;font-weight:800;line-height:1.3}.f button{flex:none;font-size:14px;min-height:44px}
+</style>
+<section role="tabpanel" id="p-learn" aria-labelledby="tab-learn" hidden><div id="lview"></div></section>
 </main>
 </div>
 
 <script src="solver.js"></script>
 <script src="vision.js"></script>
+<script src="lessons.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), C = window.Cube, V = window.Vision;
@@ -152,7 +167,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const blank = () => Array.from({ length: 54 }, (_, i) => i % 9 === 4 ? Math.floor(i / 9) : null);
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-let S = { state: blank(), samples: {}, painted: {}, step: 'photos', mode: 'short', idx: 0, demo: true, speed: 1600 };
+let S = { state: blank(), samples: {}, painted: {}, step: 'photos', mode: 'short', idx: 0, demo: true, speed: 1600, lesson: { tab: 'list', i: null, k: 0 }, done: [] };
 let flags = new Set(), sel = null, note = '', noteBad = false;
 
 /* ---------- 3D cube ---------- */
@@ -634,8 +649,8 @@ function step(d) {
   if (d < 0) { arrow = null; playTurn(x.m, C.inverse(once(x.m)), S.speed * .6, () => { S.idx = i; refresh(); }); }
   else playTurn(x.m, once(x.m), S.speed, () => { S.idx = i + 1; if (playing && S.idx >= plan.moves.length) playing = false; refresh(); if (playing) playT = setTimeout(() => step(1), 300 + S.speed * .6); });
 }
-let playT = 0;
-function stop() { playing = false; clearTimeout(playT); halt(); }
+let playT = 0, LT = 0;
+function stop() { playing = false; clearTimeout(playT); clearTimeout(LT); halt(); }
 $('next').onclick = () => { const p = playing; playing = false; clearTimeout(playT); step(1); if (p) $('play').textContent = 'Play'; };
 $('prev').onclick = () => { playing = false; clearTimeout(playT); step(-1); };
 $('play').onclick = () => {
@@ -654,25 +669,136 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') { e.preventDefault(); $('next').click(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); $('prev').click(); }
 });
 
+/* ---------- lessons ---------- */
+const LES = window.LESSONS, cardCube = p => C.run(p.start, p.m);
+let P = null; // the animation on show: {p, i, going, own}
+const speedRow = () => '<div id="lspeeds" class="row small"><span style="font-weight:500">Speed</span>' + [[2600, 'Very slow'], [1600, 'Slow'], [900, 'Normal'], [400, 'Fast']].map(([v, n]) => `<button data-ms="${v}" style="font-size:14px;padding:6px 10px" aria-pressed="${v === S.speed}">${n}</button>`).join('') + '</div>';
+function lessonView() {
+  stop(); P = null; arrow = null; times(null); $('recentre').hidden = true;
+  const { tab, i } = S.lesson, box = $('lview');
+  if (i === 'free') return freeView();
+  if (i !== null) return stepView();
+  shown = C.solved(); look(HOME); hold(); draw();
+  const seg = `<div class="seg"><button data-tab="list" aria-pressed="${tab === 'list'}">Lessons</button><button data-tab="rules" aria-pressed="${tab === 'rules'}">Rules and formulas</button></div>`;
+  if (tab === 'rules') {
+    box.innerHTML = seg + `<div><h2>Rules that always help</h2><ul id="rules" style="margin-top:12px">${RULES.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul></div>
+      <div><h2>What you see, what you do</h2><p class="soft" style="margin-top:6px">Find your stage, match what you see, and do the turns from left to right. A mark (') means the other direction. A 2 means do that turn 2 times.</p></div>` +
+      SHEET.map(([n, rows]) => `<div><h3 style="padding-bottom:8px">${n}</h3>${rows.map(([see, f, l, k]) => `<div class="f"><span>${see}</span><div class="x"><strong>${f}</strong><button data-go="${l},${k}" aria-label="Watch ${f}">Watch</button></div></div>`).join('')}</div>`).join('');
+  } else {
+    const face = l => cardCube(LES[l].steps[l === 2 || l === 3 ? 0 : LES[l].steps.length - 1]).slice(...(l === 2 || l === 3 ? [27, 36] : l === 4 ? [18, 27] : [0, 9]));
+    box.innerHTML = seg + `<div><h2>Learn to solve it yourself</h2><p class="soft" style="margin-top:6px">Nine short lessons, from what the pieces are to the last turn. Watch each move on the cube, then try it yourself. No scanning needed.</p></div><div id="llist">` +
+      LES.map((l, n) => `<button data-go="${n},0"><span class="pic">${face(n).map(c => `<i style="background:${c === null ? '#4b483d' : HEX[c]}"></i>`).join('')}</span><span><b>${l.name}</b><small>${l.sub}</small></span><span class="done">${S.done.includes(n) ? 'Done' : ''}</span></button>`).join('') +
+      `<button data-go="free,0"><span class="pic">${[0, 1, 2, 3, 4, 5, 0, 1, 2].map(c => `<i style="background:${HEX[c]}"></i>`).join('')}</span><span><b>Practise freely</b><small>Turn a cube on screen however you like</small></span><span></span></button></div>`;
+  }
+}
+function stepView() {
+  const { i, k } = S.lesson, L = LES[i], p = L.steps[k], last = k === L.steps.length - 1;
+  P = { p, i: 0, going: false, own: false };
+  $('lview').innerHTML = `<div class="row" style="justify-content:space-between"><button class="link" data-back>All lessons</button><span class="soft small">${L.name}, ${k + 1} of ${L.steps.length}</span></div>
+    <div id="lwords"><div><h2>${p.h}</h2><p style="margin-top:8px">${p.t}</p></div><p id="lsay" role="status"></p><div class="two"><button id="lplay"></button><button id="lown">Try it myself</button></div><div class="pad" id="lpad" hidden></div>${speedRow()}<div class="seqs" id="lseq"></div></div>
+    <div class="two"><button data-step="-1" ${i || k ? '' : 'disabled'}>Previous</button><button class="main" data-step="1">${last ? i === LES.length - 1 ? 'Finish' : 'Next lesson' : 'Next'}</button></div>`;
+  shown = p.start; look(p.view || HOME); lessonDraw(); save();
+  if (!calm) LT = setTimeout(lessonPlay, 1300);
+}
+function lessonDraw(msg) {
+  const { p, i, own } = P, m = p.m[i];
+  arrow = m ? info(m) : null; times(m || null, 0);
+  $('lsay').textContent = msg || (m ? (own ? `Your turn: ${m}. ` : '') + say(m) + '.' : own ? 'You did it, every turn in the right order.' : 'That is the whole move. Watch it again or try it yourself.');
+  $('lplay').textContent = P.going ? 'Pause' : !own && i > 0 && m ? 'Carry on' : i || own ? 'Watch again' : 'Watch';
+  $('lown').textContent = own ? 'Start over' : 'Try it myself';
+  $('lseq').innerHTML = p.m.map((x, n) => `<span class="${n < i ? 'past' : n === i ? 'cur' : ''}">${x}</span>`).join('');
+  hold(); draw();
+}
+function lessonPlay() {
+  if (!P) return;
+  clearTimeout(LT);
+  if (P.own || P.i >= P.p.m.length) { halt(); P.own = false; P.i = 0; shown = P.p.start; $('lpad').hidden = true; }
+  P.going = true; lessonDraw();
+  const me = P, m = P.p.m[P.i];
+  playTurn(m, once(m), S.speed, () => {
+    if (P !== me) return;
+    shown = C.run(me.p.start, me.p.m.slice(0, ++me.i));
+    const more = me.i < me.p.m.length, on = me.going;
+    if (!more) me.going = false;
+    lessonDraw();
+    if (more && on) LT = setTimeout(lessonPlay, 200 + S.speed * .4);
+  });
+}
+function lessonOwn() {
+  clearTimeout(LT); halt(); P.own = true; P.going = false; P.i = 0; shown = P.p.start;
+  const need = [...new Set(P.p.m)], all = need.length < 4 ? [...new Set(need.flatMap(m => [m, C.inverse(m)]))] : need;
+  $('lpad').innerHTML = all.sort().map(m => `<button data-m="${m}" aria-label="${m}: ${say(m)}">${m}</button>`).join(''); $('lpad').hidden = false;
+  lessonDraw();
+}
+function lessonTap(m) {
+  if (finish) finish();
+  const want = P.p.m[P.i];
+  if (!want) return;
+  if (m !== want) return lessonDraw(`Not ${m} this time. Next is ${want}: ${say(want).toLowerCase()}.`);
+  const me = P;
+  playTurn(m, once(m), Math.min(S.speed, 700), () => { if (P !== me) return; shown = C.run(me.p.start, me.p.m.slice(0, ++me.i)); lessonDraw(); });
+}
+let free = null;
+function freeView() {
+  free = free || { s: C.solved(), log: [] };
+  $('lview').innerHTML = `<div class="row"><button class="link" data-back>All lessons</button></div><div><h2>Practise freely</h2><p class="soft" style="margin-top:6px">Tap a letter to turn that side. Try mixing it with a few turns and finding your way back.</p></div><p id="lsay" role="status"></p>
+    <div class="pad" id="fpad" style="grid-template-columns:repeat(6,minmax(0,1fr))">${['', "'"].flatMap(x => ['R', 'L', 'U', 'D', 'F', 'B'].map(f => f + x)).map(m => `<button style="padding:4px" data-f="${m}" aria-label="${m}: ${say(m)}">${m}</button>`).join('')}</div>
+    <div class="row"><button data-free="undo">Undo</button><button data-free="mix3">Mix 3 turns</button><button data-free="mix">Mix fully</button><button data-free="reset">Reset</button></div>`;
+  look(HOME); freeDraw(); save();
+}
+function freeDraw(m) { shown = free.s; arrow = null; times(null); $('lsay').textContent = C.isSolved(free.s) ? (free.log.length ? 'Solved. Every side is one colour.' : 'The cube is solved. Give it a turn.') : m ? `${m}: ${say(m).toLowerCase()}.` : 'Mixed. Your turn.'; hold(); draw(); }
+function freeTurn(m, undo) {
+  if (finish) finish();
+  shown = free.s; arrow = info(m);
+  playTurn(m, once(m), Math.min(S.speed, 450), () => { free.s = C.move(free.s, m); if (!undo) free.log.push(m); freeDraw(m); });
+}
+$('lview').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.tab) { S.lesson = { tab: d.tab, i: null, k: 0 }; lessonView(); save(); }
+  else if (d.go) { const [l, k] = d.go.split(','); S.lesson = { ...S.lesson, i: l === 'free' ? l : +l, k: +k }; lessonView(); scrollTo(0, 0); }
+  else if ('back' in d) { S.lesson = { ...S.lesson, i: null, k: 0 }; lessonView(); save(); scrollTo(0, 0); }
+  else if (d.ms) { S.speed = +d.ms; speeds(); $('lspeeds').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); save(); }
+  else if (d.m) lessonTap(d.m);
+  else if (d.f) freeTurn(d.f);
+  else if (d.free) {
+    if (finish) finish();
+    if (d.free === 'undo') { const m = free.log.pop(); if (m) freeTurn(C.inverse(m), true); return; }
+    halt(); free = { s: d.free === 'reset' ? C.solved() : C.run(C.solved(), C.scramble(d.free === 'mix' ? 22 : 3)), log: [] }; freeDraw();
+  }
+  else if (b.id === 'lown') lessonOwn();
+  else if (b.id === 'lplay') { if (P.going) { P.going = false; clearTimeout(LT); $('lplay').textContent = 'Carry on'; } else { if (finish) finish(); lessonPlay(); } }
+  else if (d.step) {
+    let { i, k } = S.lesson; k += +d.step;
+    if (k >= LES[i].steps.length) { if (!S.done.includes(i)) S.done = S.done.concat(i); i = i === LES.length - 1 ? null : i + 1; k = 0; }
+    else if (k < 0) { i--; k = LES[i].steps.length - 1; }
+    S.lesson = { ...S.lesson, i, k }; lessonView(); save(); scrollTo(0, 0);
+  }
+};
+
 /* ---------- moving between steps ---------- */
 function hold() {
-  $('holdText').textContent = S.demo && S.step === 'photos' ? 'Example cube' : S.step === 'solve' && plan ? `Hold it with yellow on top, ${NAME[plan.states[S.idx][22]]} facing you` : S.step === 'photos' && pic ? `Reading the ${NAME[face]} face` : 'Yellow on top, green in front';
+  $('holdText').textContent = S.step === 'learn' ? (shown[4] === 0 ? `Yellow on top, ${NAME[shown[22]]} facing you` : '') : S.demo && S.step === 'photos' ? 'Example cube' : S.step === 'solve' && plan ? `Hold it with yellow on top, ${NAME[plan.states[S.idx][22]]} facing you` : S.step === 'photos' && pic ? `Reading the ${NAME[face]} face` : 'Yellow on top, green in front';
 }
 function show(t) {
   stop(); S.step = t; document.body.dataset.step = t; arrow = null; times(null);
-  for (const k of ['photos', 'check', 'solve']) { $('p-' + k).hidden = k !== t; $('tab-' + k).setAttribute('aria-selected', k === t); }
+  for (const k of ['photos', 'check', 'solve', 'learn']) { $('p-' + k).hidden = k !== t; $('tab-' + k).setAttribute('aria-selected', k === t); }
   shown = S.state;
   if (t === 'photos') { paintSlots(); if (S.demo) demo(); }
   if (t === 'check') { if (!note) check(); paintNet(); }
   if (t !== 'photos') clearTimeout(demoTimer);
+  if (t === 'learn') { lessonView(); save(); scrollTo(0, 0); return; }
   hold(); save(); draw(); scrollTo(0, 0);
 }
 $('tab-photos').onclick = () => show('photos');
 $('tab-check').onclick = () => { endDemo(); show('check'); };
+$('tab-learn').onclick = () => { S.lesson = { tab: S.lesson.tab, i: null, k: 0 }; show('learn'); };
+$('toLessons').onclick = () => show('learn');
+$('stLesson').onclick = () => { S.lesson = { tab: 'list', i: plan.steps[plan.moves[S.idx].k].stage + 2, k: 0 }; show('learn'); };
 $('tab-solve').onclick = () => { endDemo(); if (check()) startSolve(S.idx); else show('check'); };
 
 /* ---------- keep the cube between visits ---------- */
-const pack = () => ({ state: S.state, samples: S.samples, painted: S.painted, step: S.step, mode: S.mode, idx: S.idx, demo: S.demo, speed: S.speed });
+const pack = () => ({ state: S.state, samples: S.samples, painted: S.painted, step: S.step, mode: S.mode, idx: S.idx, demo: S.demo, speed: S.speed, lesson: S.lesson, done: S.done });
 function save() { try { localStorage.setItem('cube-coach', JSON.stringify(pack())); } catch {} }
 function start(d) {
   if (!d || !d.state) try { d = JSON.parse(localStorage.getItem('cube-coach')); } catch {}
