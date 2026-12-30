@@ -46,8 +46,8 @@
     return out;
   }
 
-  function detect(img) {
-    const k = Math.max(1, Math.max(img.width, img.height) / 150);
+  function detect(img, size) {
+    const k = Math.max(1, Math.max(img.width, img.height) / (size || 150));
     const w = Math.floor(img.width / k), h = Math.floor(img.height / k), rgb = new Float32Array(w * h * 3);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const x0 = Math.floor(x * k), x1 = Math.max(x0 + 1, Math.floor((x + 1) * k)), y0 = Math.floor(y * k), y1 = Math.max(y0 + 1, Math.floor((y + 1) * k));
@@ -150,5 +150,60 @@
     return { state: out, doubt };
   }
 
-  root.Vision = { REF, guess, mapper, sample, detect, classify };
+  /* ---------- video: many frames in, six faces out ---------- */
+  const SPIN = [[0, 1, 2, 3, 4, 5, 6, 7, 8]];
+  for (let i = 1; i < 4; i++) SPIN.push([6, 3, 0, 7, 4, 1, 8, 5, 2].map(k => SPIN[i - 1][k]));
+  const FLIP = [2, 1, 0, 5, 4, 3, 8, 7, 6];
+
+  // The same face seen in several frames makes one group. A real face is seen often; a misread one is not.
+  function addFrame(groups, frame) { // frame: {samples, score, ...}
+    const P = frame.samples.map(lab);
+    let best = null;
+    for (const g of groups) for (const s of SPIN) {
+      let d = 0;
+      for (let i = 0; i < 9; i++) d += Math.sqrt(dist(P[s[i]], g.lab[i], .15));
+      d /= 9;
+      if (d < 13 && (!best || d < best.d)) best = { g, d };
+    }
+    if (!best) { groups.push({ lab: P, votes: frame.score, n: 1, best: frame }); return; }
+    const g = best.g;
+    g.votes += frame.score; g.n++;
+    if (frame.score > g.best.score) { g.best = frame; g.lab = P; }
+  }
+
+  const ORDERS = [];
+  (function perm(a, rest) { if (!rest.length) ORDERS.push(a); rest.forEach((x, i) => perm(a.concat(x), rest.filter((_, j) => j !== i))); })([], [0, 1, 2, 3, 4, 5]);
+  function nameCentres(gs) { // which group is which colour, judged together so red and orange are told apart by comparison
+    const D = gs.map(g => REFLAB.map(m => dist(g.lab[4], m, .15)));
+    let best = null;
+    for (const o of ORDERS) { let c = 0; for (let i = 0; i < gs.length; i++) c += D[i][o[i]]; if (!best || c < best.c) best = { c, o }; }
+    return gs.map((_, i) => best.o[i]);
+  }
+
+  // fits(state) says whether 54 colours make a real cube. Returns {faces:{colour: frame}, valid, mirrored}
+  function pickFaces(groups, fits) {
+    const gs = groups.slice().sort((a, b) => b.votes - a.votes), often = gs.filter(g => g.n > 1);
+    const pool = (often.length >= 6 ? often : gs).slice(0, 10);
+    const apart = set => set.every((g, i) => set.slice(i + 1).every(h => Math.sqrt(dist(g.lab[4], h.lab[4], .15)) > 11));
+    const name = set => { const n = nameCentres(set), f = {}; set.forEach((g, i) => { f[n[i]] = g.best; }); return f; };
+    const sets = [];
+    (function go(start, set) {
+      if (set.length === 6) { if (apart(set)) sets.push(set); return; }
+      for (let i = start; i < pool.length; i++) go(i + 1, set.concat(pool[i]));
+    })(0, []);
+    sets.sort((a, b) => b.reduce((s, g) => s + g.votes, 0) - a.reduce((s, g) => s + g.votes, 0));
+    for (const set of sets.slice(0, 40)) {
+      const faces = name(set);
+      for (const mirrored of [false, true]) {
+        const flat = [0, 1, 2, 3, 4, 5].flatMap(f => mirrored ? FLIP.map(k => faces[f].samples[k]) : faces[f].samples);
+        for (const w of [.2, .5, .05]) if (fits(classify(flat, w).state)) return { faces, valid: true, mirrored };
+      }
+    }
+    if (sets.length) return { faces: name(sets[0]), valid: false, mirrored: false };
+    const some = [];
+    for (const g of pool) if ((g.n > 1 || groups.length < 6) && some.length < 6 && apart(some.concat(g))) some.push(g);
+    return { faces: name(some), valid: false, mirrored: false };
+  }
+
+  root.Vision = { addFrame, pickFaces, FLIP, REF, guess, mapper, sample, detect, classify };
 })(typeof self !== 'undefined' ? self : globalThis);

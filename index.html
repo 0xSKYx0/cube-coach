@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cube coach</title>
-<meta name="description" content="A Rubik's Cube solver and teacher. Upload photos of the six faces, check the colours it read, then follow the turns on a 3D cube with arrows, either as a short solution of about 20 turns or stage by stage with the beginner layer method. Large black cube on a yellow ground beside a control panel. Also: cube solver, cube tutor, speedcube helper.">
+<meta name="description" content="A Rubik's Cube solver and teacher. Upload a video or photos of the six faces, check the colours it read, then follow the turns on a 3D cube with arrows, either as a short solution of about 20 turns or stage by stage with the beginner layer method. Large black cube on a yellow ground beside a control panel. Also: cube solver, cube tutor, speedcube helper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
@@ -36,13 +36,13 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 </style>
 <div id="app">
 <section id="stage" aria-label="Cube">
-  <h1>Solve your cube from photos</h1>
+  <h1>Solve your cube from a video or photos</h1>
   <canvas id="cube" role="img" aria-label="3D view of the cube. Drag to look around."></canvas>
   <div id="hold"><span id="holdText">Example cube</span><button id="recentre" hidden>Reset view</button></div>
 </section>
 <main id="panel">
 <div id="tabs" role="tablist" aria-label="Steps">
-  <button role="tab" id="tab-photos">Photos</button><button role="tab" id="tab-check">Colours</button><button role="tab" id="tab-solve">Turns</button>
+  <button role="tab" id="tab-photos">Scan</button><button role="tab" id="tab-check">Colours</button><button role="tab" id="tab-solve">Turns</button>
 </div>
 
 <style>
@@ -60,16 +60,23 @@ section[role=tabpanel]{display:grid;gap:18px}
 </style>
 <section role="tabpanel" id="p-photos" aria-labelledby="tab-photos">
   <div id="shoot" style="display:grid;gap:18px">
-    <div><h2 id="shootTitle">Photograph all six faces</h2>
-    <p class="soft" style="margin-top:6px">A cube has to be seen from every side before it can be solved. Hold each face square to the camera, in even light. Any order works, and a photo taken sideways gets corrected.</p></div>
+    <div><h2 id="shootTitle">Show all six faces</h2>
+    <p class="soft" style="margin-top:6px">Take one video of about 15 seconds, or six photos. In a video, hold each face square to the camera and keep it still for two seconds before turning to the next. Use even light and keep fingers off the stickers. Any order works, even sideways.</p></div>
     <div id="drop">
       <input type="file" id="file" accept="image/*" multiple hidden>
-      <div class="row"><button class="main" id="add">Add photos</button><button id="byhand">Enter colours by hand</button></div>
-      <span class="soft small">Choose one or several at once. Photos are read on this device and never uploaded.</span>
+      <input type="file" id="videoFile" accept="video/*" hidden>
+      <div class="row"><button class="main" id="addVideo">Upload a video</button><button id="add">Add photos</button><button id="byhand">Enter colours by hand</button></div>
+      <span class="soft small">Your video and photos are read on this device and never uploaded.</span>
       <p id="photoErr" class="err" role="alert"></p>
     </div>
     <div id="slots"></div>
     <div class="row"><button class="link" id="example">Try it with an example cube</button></div>
+  </div>
+  <div id="watch" hidden style="display:grid;gap:14px">
+    <div><h2>Reading your video</h2><p class="soft" style="margin-top:6px" id="watchText" role="status"></p></div>
+    <canvas id="frame" style="max-width:100%;max-height:46vh;border-radius:10px;margin-inline:auto" aria-label="The video frame being read"></canvas>
+    <progress id="watchBar" max="1" value="0" style="width:100%;height:10px;accent-color:var(--blue)"></progress>
+    <div class="row"><button id="stopVideo">Cancel</button></div>
   </div>
   <div id="reader" hidden style="display:grid;gap:14px">
     <div><h2>Fit the grid to one face</h2><p class="soft" style="margin-top:6px">Drag the four round handles to the corners of the face, so each square sits on one sticker. <span id="queue"></span></p></div>
@@ -92,6 +99,7 @@ section[role=tabpanel]{display:grid;gap:18px}
 <section role="tabpanel" id="p-check" aria-labelledby="tab-check" hidden>
   <div><h2>Check the colours</h2><p class="soft" style="margin-top:6px">This is your cube unfolded, held with yellow on top and green facing you. To fix a sticker, tap it, then tap its real colour.</p></div>
   <div id="net"></div>
+  <div id="shots" hidden><p style="font-weight:500">Pictures taken from your video</p><p class="soft small">If a grid is off, tap that picture to move it.</p><div id="shotRow" class="row" style="margin-top:8px"></div></div>
   <div id="paint"></div>
   <p id="msg" role="status"></p>
   <div class="row"><button class="main" id="go">Show me the turns</button><button id="clear">Start a new cube</button></div>
@@ -270,7 +278,7 @@ const swatch = c => `<span class="dot" style="background:${HEX[c]}"></span>`;
 function paintSlots() {
   $('slots').innerHTML = SLOTS.map(([f, how]) => `<button data-f="${f}"><span class="mini">${S.state.slice(f * 9, f * 9 + 9).map(c => `<i style="background:${c === null ? '#4b483d' : HEX[c]}"></i>`).join('')}</span><span>${cap(NAME[f])}<small>${full(f) ? 'Done, tap to redo' : how}</small></span></button>`).join('');
   const n = SLOTS.filter(([f]) => full(f)).length;
-  $('shootTitle').textContent = n ? (n === 6 ? 'All six faces are in' : `${6 - n} ${n === 5 ? 'face' : 'faces'} to go`) : 'Photograph all six faces';
+  $('shootTitle').textContent = n ? (n === 6 ? 'All six faces are in' : `${6 - n} ${n === 5 ? 'face' : 'faces'} to go`) : 'Show all six faces';
 }
 $('slots').onclick = e => { const b = e.target.closest('button'); if (b) { target = +b.dataset.f; $('file').click(); } };
 $('add').onclick = () => { target = null; $('file').click(); };
@@ -281,6 +289,8 @@ addEventListener('dragleave', () => drop.classList.remove('over'));
 addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); if (S.step === 'photos') { target = null; take([...e.dataTransfer.files]); } });
 function take(files) {
   if (!files.length) return;
+  const film = files.find(f => f.type.startsWith('video/'));
+  if (film) return readVideo(film);
   $('photoErr').textContent = '';
   queue.push(...files); total = queue.length + (pic ? 1 : 0);
   if (!pic) nextPhoto();
@@ -295,18 +305,23 @@ function nextPhoto() {
     const k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight));
     photo.width = Math.round(im.naturalWidth * k); photo.height = Math.round(im.naturalHeight * k);
     pg.drawImage(im, 0, 0, photo.width, photo.height);
-    const data = pg.getImageData(0, 0, photo.width, photo.height), base = document.createElement('canvas');
+    const base = document.createElement('canvas');
     base.width = photo.width; base.height = photo.height; base.getContext('2d').drawImage(photo, 0, 0);
+    openPic(base);
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); const name = f.name; nextPhoto(); $('photoErr').textContent = `“${name}” could not be opened here. If it is a HEIC photo from an iPhone, save it as JPEG and add it again.`; };
+  im.src = url;
+}
+function openPic(base, quad) {
+    photo.width = base.width; photo.height = base.height; pg.drawImage(base, 0, 0);
+    const data = pg.getImageData(0, 0, photo.width, photo.height);
     const m = Math.min(photo.width, photo.height) * .7, x = (photo.width - m) / 2, y = (photo.height - m) / 2;
-    const hit = V.detect(data);
+    const hit = quad ? { quad } : V.detect(data);
     pic = { data, base, quad: hit ? hit.quad : [[x, y], [x + m, y], [x + m, y + m], [x, y + m]], n: total - queue.length };
     endDemo();
     $('shoot').hidden = true; $('reader').hidden = false; document.body.classList.add('reading'); scrollTo(0, 0); $('photoErr').textContent = '';
     $('queue').textContent = total > 1 ? `Photo ${pic.n} of ${total}.` : '';
     guessFace(); target = null; drawPhoto();
-  };
-  im.onerror = () => { URL.revokeObjectURL(url); const name = f.name; nextPhoto(); $('photoErr').textContent = `“${name}” could not be opened here. If it is a HEIC photo from an iPhone, save it as JPEG and add it again.`; };
-  im.src = url;
 }
 function guessFace() {
   const order = V.guess(V.sample(pic.data, pic.quad)[4]);
@@ -342,7 +357,7 @@ photo.onpointermove = e => {
 photo.onpointerup = photo.onpointercancel = () => { if (held) { held = null; const was = face; guessFace(); if (full(face)) pickFace(was); drawPhoto(); } };
 function useFace() {
   const s = V.sample(pic.data, pic.quad);
-  S.samples[face] = s.map(c => c.map(Math.round));
+  S.samples[face] = s.map(c => c.map(Math.round)); delete shots[face];
   for (let i = 0; i < 9; i++) { delete S.painted[face * 9 + i]; S.state[face * 9 + i] = i === 4 ? face : V.guess(s[i])[0]; }
   shown = S.state; plan = null; S.idx = 0; flags.clear(); note = ''; save(); draw();
   return [0, 1, 2, 3, 4, 5].every(full);
@@ -359,7 +374,7 @@ $('useMore').onclick = () => {
 };
 $('skip').onclick = nextPhoto;
 $('byhand').onclick = () => { endDemo(); shown = S.state; show('check'); };
-$('example').onclick = () => { endDemo(); S.state = C.run(C.solved(), C.scramble(22)); S.samples = {}; S.painted = {}; flags.clear(); plan = null; S.idx = 0; note = 'This is an example cube. Every colour is in place.'; noteBad = false; startSolve(); };
+$('example').onclick = () => { endDemo(); S.state = C.run(C.solved(), C.scramble(22)); S.samples = {}; S.painted = {}; shots = {}; flags.clear(); plan = null; S.idx = 0; note = 'This is an example cube. Every colour is in place.'; noteBad = false; startSolve(); };
 
 function lineUp(fit) {
   const paint = {};
@@ -379,13 +394,84 @@ function readAll() {
     if (fit) {
       lineUp(fit); flags.clear();
       const n = fit.r.filter(Boolean).length;
-      note = 'The colours fit together as a real cube.' + (n ? ` ${n} ${n === 1 ? 'photo was' : 'photos were'} sideways or upside down, so I turned ${n === 1 ? 'it' : 'them'}.` : ''); noteBad = false;
+      note = 'The colours fit together as a real cube.' + (n ? ` ${n} ${n === 1 ? 'face was' : 'faces were'} sideways or upside down, so I turned ${n === 1 ? 'it' : 'them'}.` : ''); noteBad = false;
       save(); return;
     }
   }
   S.state = first.st; check();
   if (noteBad) { flags = new Set(first.doubt.flatMap((d, i) => d && i % 9 !== 4 ? [i] : [])); note += flags.size ? ' The marked stickers were the hardest to read, so check those first.' : ''; }
   save();
+}
+
+/* ---------- video ---------- */
+let shots = {}, watching = 0;
+$('addVideo').onclick = () => $('videoFile').click();
+$('videoFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) readVideo(f); };
+$('stopVideo').onclick = () => { watching++; endWatch(); };
+function endWatch() { $('watch').hidden = true; $('shoot').hidden = false; document.body.classList.remove('reading'); paintSlots(); hold(); setTimeout(() => { if ($('photoErr').textContent && S.step === 'photos') $('photoErr').scrollIntoView({ block: 'center' }); }, 50); }
+const until = (el, ev, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('slow')), ms); el.addEventListener(ev, () => { clearTimeout(t); ok(); }, { once: true }); el.addEventListener('error', () => { clearTimeout(t); no(new Error('format')); }, { once: true }); });
+async function readVideo(file) {
+  const run = ++watching, live = () => run === watching;
+  const url = URL.createObjectURL(file), v = document.createElement('video'), fc = $('frame'), fg = fc.getContext('2d', { willReadFrequently: true });
+  endDemo(); $('photoErr').textContent = ''; $('shoot').hidden = true; $('watch').hidden = false; $('watchBar').value = 0; $('watchText').textContent = 'Opening the video…';
+  document.body.classList.add('reading'); scrollTo(0, 0);
+  try {
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    const ready = until(v, 'loadeddata', 20000); v.src = url; v.load(); await ready;
+    if (!v.videoWidth) throw new Error('format');
+    try { await v.play(); v.pause(); } catch {} // iPhones only hand over frames after a first play
+    if (!isFinite(v.duration)) { const s = until(v, 'durationchange', 5000); v.currentTime = 1e7; await s; }
+    const len = v.duration, n = Math.max(12, Math.min(110, Math.round(len * 4)));
+    const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+    fc.width = Math.round(v.videoWidth * k); fc.height = Math.round(v.videoHeight * k);
+    const groups = [];
+    for (let i = 0; i < n && live(); i++) {
+      const at = until(v, 'seeked', 6000); v.currentTime = Math.min(len - .05, len * (i + .5) / n);
+      try { await at; } catch (e) { if (e.message === 'format') throw e; continue; }
+      fg.drawImage(v, 0, 0, fc.width, fc.height);
+      const img = fg.getImageData(0, 0, fc.width, fc.height), hit = V.detect(img, 96);
+      if (hit && hit.score > 40) {
+        const keep = document.createElement('canvas'); keep.width = fc.width; keep.height = fc.height; keep.getContext('2d').drawImage(fc, 0, 0);
+        V.addFrame(groups, { samples: V.sample(img, hit.quad), score: hit.score, quad: hit.quad, base: keep });
+        fg.beginPath(); hit.quad.forEach((p, j) => j ? fg.lineTo(...p) : fg.moveTo(...p)); fg.closePath(); fg.lineWidth = 6; fg.strokeStyle = '#fff'; fg.stroke();
+      }
+      $('watchBar').value = (i + 1) / n; $('watchText').textContent = `Looking for the six faces, picture ${i + 1} of ${n}.`;
+      await new Promise(r => setTimeout(r));
+    }
+    if (!live()) return;
+    const got = V.pickFaces(groups, st => !!C.fitRotations(st)), found = Object.keys(got.faces).map(Number);
+    if (!found.length) { endWatch(); $('photoErr').textContent = 'No cube face could be read in this video. Try again closer to the cube, in brighter light, holding each face still for two seconds.'; return; }
+    S.state = blank(); S.samples = {}; S.painted = {}; shots = {}; plan = null; S.idx = 0; flags.clear(); sel = null; note = '';
+    for (const f of found) {
+      const x = got.faces[f], s = got.mirrored ? V.FLIP.map(i => x.samples[i]) : x.samples;
+      S.samples[f] = s.map(c => c.map(Math.round)); shots[f] = x;
+      s.forEach((c, i) => { S.state[f * 9 + i] = i === 4 ? f : V.guess(c)[0]; });
+    }
+    endWatch(); shown = S.state;
+    if (found.length === 6) { readAll(); show('check'); return; }
+    const miss = NAME.filter((_, f) => !found.includes(f));
+    save(); show('photos');
+    $('photoErr').textContent = `The video showed ${found.length} of 6 faces clearly. Still needed: ${miss.join(', ')}. Tap ${miss.length === 1 ? 'that face' : 'each of those faces'} below to add a photo, or upload a new video.`;
+  } catch (e) {
+    if (!live()) return;
+    endWatch();
+    $('photoErr').textContent = e.message === 'format' || e.message === 'slow' ? 'This browser could not open that video. An MP4 works best. On an iPhone, open this page in Safari, or set Camera, Formats to Most Compatible and record again.' : 'Something went wrong while reading the video. Please try it again, or add photos.';
+  } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
+}
+function paintShots() {
+  const fs = Object.keys(shots).map(Number);
+  $('shots').hidden = !fs.length; $('shotRow').textContent = '';
+  for (const f of fs) {
+    const b = document.createElement('button'), c = document.createElement('canvas'), x = shots[f], q = x.quad, xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+    const w = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.25, x0 = (Math.max(...xs) + Math.min(...xs) - w) / 2, y0 = (Math.max(...ys) + Math.min(...ys) - w) / 2;
+    c.width = c.height = 150; c.style.cssText = 'width:75px;display:block;border-radius:6px';
+    const g2 = c.getContext('2d'), at = V.mapper(q), k = 150 / w, L = (a, b) => { g2.beginPath(); for (const p of [a, b]) { const z = at(...p); g2.lineTo((z[0] - x0) * k, (z[1] - y0) * k); } g2.stroke(); };
+    g2.drawImage(x.base, x0, y0, w, w, 0, 0, 150, 150); g2.strokeStyle = '#fff'; g2.lineWidth = 3;
+    for (let i = 0; i < 4; i++) { L([i / 3, 0], [i / 3, 1]); L([0, i / 3], [1, i / 3]); }
+    b.style.padding = '5px'; b.setAttribute('aria-label', `Adjust the ${NAME[f]} face`); b.append(c);
+    b.onclick = () => { show('photos'); total = 1; queue = []; target = f; openPic(x.base, x.quad.map(p => p.slice())); };
+    $('shotRow').append(b);
+  }
 }
 
 /* ---------- colours ---------- */
@@ -414,7 +500,7 @@ function paintNet() {
   $('net').innerHTML = Object.entries(spotAt).map(([f, [r, c]]) => `<div class="face" style="grid-row:${r};grid-column:${c}" aria-label="${NAME[f]} face">` + S.state.slice(f * 9, f * 9 + 9).map((v, k) => { const i = f * 9 + k; return `<button data-i="${i}" ${k === 4 ? 'disabled' : ''} class="${i === sel ? 'on' : ''} ${flags.has(i) ? 'flag' : ''}" style="background:${v === null ? '#4b483d' : HEX[v]}" aria-label="${NAME[f]} face, row ${Math.floor(k / 3) + 1}, column ${k % 3 + 1}: ${v === null ? 'empty' : NAME[v]}"></button>`; }).join('') + '</div>').join('');
   $('paint').innerHTML = NAME.map((n, c) => `<button data-c="${c}">${swatch(c)}${cap(n)}<span class="soft">${S.state.filter(x => x === c).length} of 9</span></button>`).join('');
   $('msg').textContent = note; $('msg').className = noteBad ? 'err' : '';
-  shown = S.state; draw();
+  paintShots(); shown = S.state; draw();
 }
 $('net').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; sel = +b.dataset.i; look(FACEVIEW[Math.floor(sel / 9)]); paintNet(); $('net').querySelector(`[data-i="${sel}"]`).focus(); };
 $('paint').onclick = e => {
@@ -426,7 +512,7 @@ $('paint').onclick = e => {
   check(); save(); paintNet();
 };
 $('go').onclick = () => { if (check()) startSolve(); else paintNet(); };
-$('clear').onclick = () => { S.state = blank(); S.samples = {}; S.painted = {}; flags.clear(); note = ''; noteBad = false; sel = null; plan = null; S.idx = 0; S.demo = false; show('photos'); };
+$('clear').onclick = () => { S.state = blank(); S.samples = {}; S.painted = {}; shots = {}; flags.clear(); note = ''; noteBad = false; sel = null; plan = null; S.idx = 0; S.demo = false; show('photos'); };
 
 /* ---------- turns ---------- */
 let plan = null, playing = false, worker = null, jobs = {}, jobId = 0;
