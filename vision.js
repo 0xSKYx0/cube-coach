@@ -46,6 +46,18 @@
     return out;
   }
 
+  // Lifts a dim picture before it is read. Returns how bright the picture was (0 to 255).
+  function brighten(img) {
+    const h = new Uint32Array(256), d = img.data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 28) { h[Math.max(d[i], d[i + 1], d[i + 2])]++; n++; }
+    let top = 255;
+    for (let c = 0; top > 1 && c + h[top] < n * .04; top--) c += h[top];
+    const k = Math.min(4, 225 / top);
+    if (k > 1.15) for (let i = 0; i < d.length; i += 4) { d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
+    return top;
+  }
+
   function detect(img, size) {
     const k = Math.max(1, Math.max(img.width, img.height) / (size || 150));
     const w = Math.floor(img.width / k), h = Math.floor(img.height / k), rgb = new Float32Array(w * h * 3);
@@ -209,5 +221,5 @@
     return { faces: name(some), valid: false, mirrored: false };
   }
 
-  root.Vision = { addFrame, pickFaces, FLIP, REF, guess, mapper, sample, detect, classify };
+  root.Vision = { brighten, addFrame, pickFaces, FLIP, REF, guess, mapper, sample, detect, classify };
 })(typeof self !== 'undefined' ? self : globalThis);

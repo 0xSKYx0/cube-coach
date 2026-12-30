@@ -25,6 +25,10 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 #stage{background:var(--stage);color:#14130f;position:sticky;top:0;z-index:2;height:44vh;height:44svh;min-height:270px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 16px 12px}
 #stage h1{font-size:24px;line-height:1.05;font-weight:800}
 #cube{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#stage{grid-template-rows:auto auto minmax(0,1fr) auto}#cube{grid-row:3}#hold{grid-row:4}
+#times{grid-row:2;justify-self:start;margin-top:8px;background:#14130f;color:#fff;border-radius:99px;padding:7px 16px 7px 12px;font-weight:700;font-size:17px;line-height:1.2;display:flex;gap:10px;align-items:center}#pips{display:flex;gap:5px}#pips i{width:16px;height:16px;border-radius:50%;border:3px solid #fff}#pips i.on{background:#fff}
+@media(max-width:879px){body[data-step=solve] #stage h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body[data-step=solve] #times{margin-top:0}}
+@media(min-width:880px){#times{font-size:22px;margin-top:18px}}
 #hold{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:500;font-size:15px;min-height:32px}
 @media(max-width:879px){body:not([data-step=solve]) #stage{position:static}body.reading[data-step=photos] #stage{display:none}#photo{max-height:50vh!important}}
 #hold button{background:#14130f;color:#fff;min-height:44px;font-size:14px;padding:6px 12px}
@@ -37,6 +41,7 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 <div id="app">
 <section id="stage" aria-label="Cube">
   <h1>Solve your cube from a video or photos</h1>
+  <div id="times" hidden><span id="pips"></span><span id="timesText"></span></div>
   <canvas id="cube" role="img" aria-label="3D view of the cube. Drag to look around."></canvas>
   <div id="hold"><span id="holdText">Example cube</span><button id="recentre" hidden>Reset view</button></div>
 </section>
@@ -61,7 +66,7 @@ section[role=tabpanel]{display:grid;gap:18px}
 <section role="tabpanel" id="p-photos" aria-labelledby="tab-photos">
   <div id="shoot" style="display:grid;gap:18px">
     <div><h2 id="shootTitle">Show all six faces</h2>
-    <p class="soft" style="margin-top:6px">Take one video of about 15 seconds, or six photos. In a video, hold each face square to the camera and keep it still for two seconds before turning to the next. Use even light and keep fingers off the stickers. Any order works, even sideways.</p></div>
+    <p class="soft" style="margin-top:6px">Take one video of about 15 seconds, or six photos. In a video, hold each face square to the camera and keep it still for two seconds before turning to the next. Film in bright light, by a window or under a lamp, and keep fingers off the stickers. Any order works, even sideways.</p></div>
     <div id="drop">
       <input type="file" id="file" accept="image/*" multiple hidden>
       <input type="file" id="videoFile" accept="video/*" hidden>
@@ -115,7 +120,7 @@ section[role=tabpanel]{display:grid;gap:18px}
 #stagebox{background:var(--fill);border-radius:14px;padding:16px;display:grid;gap:8px}
 #moves{display:flex;flex-wrap:wrap;gap:6px}#moves button{min-width:46px;min-height:44px;padding:4px 8px;font-weight:700}#moves .past{opacity:.45}#moves .cur{background:var(--ink);color:var(--bg)}
 #moves h3{flex:1 0 100%;margin-top:10px}#moves .gap{width:10px}
-#speed{font:inherit;color:inherit;background:var(--fill);border:0;border-radius:10px;min-height:44px;padding:6px 10px}
+#speeds{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:15px}#speeds span{padding-right:6px;font-weight:500}#speeds button{padding:6px 2px;font-size:14px;min-height:44px}#speeds button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 #letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 20px;margin-top:10px}#letters b{display:inline-block;width:2.2em;font-weight:800}
 </style>
@@ -123,12 +128,13 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer
   <div id="mode"><button id="m-short">Shortest way</button><button id="m-learn">Learn the method</button></div>
   <div id="now"><div id="sym" aria-hidden="true"></div><div id="say" aria-live="polite"></div></div>
   <div id="ctl"><button id="prev">Back</button><button id="play">Play</button><button class="main" id="next">Next turn</button></div>
+  <div id="speeds" role="group" aria-label="Speed"><span>Speed</span><button data-ms="2600">Very slow</button><button data-ms="1600">Slow</button><button data-ms="900">Normal</button><button data-ms="400">Fast</button></div>
   <div id="bar"><i></i></div>
-  <div class="row small" style="justify-content:space-between"><span id="count" class="soft"></span><label class="row">Speed <select id="speed"><option value="1100">Slow</option><option value="600" selected>Normal</option><option value="260">Fast</option></select></label></div>
+  <div class="row small" style="justify-content:space-between"><span id="count" class="soft"></span></div>
   <div id="stagebox" hidden><h3 id="stName"></h3><p id="stWhy"></p><p id="stNow" style="font-weight:500"></p></div>
   <div id="moves"></div>
   <details><summary>What the letters mean</summary>
-    <p style="margin-top:8px">Each letter is one side of the cube. A plain letter is a quarter turn clockwise, as if you were looking straight at that side. A mark (') means anticlockwise. A 2 means a half turn.</p>
+    <p style="margin-top:8px">Each letter is one side of the cube. A plain letter is a quarter turn clockwise, as if you were looking straight at that side. A mark (') means anticlockwise. A 2 means do the turn 2 times.</p>
     <div id="letters"><span><b>R</b>Right side</span><span><b>L</b>Left side</span><span><b>U</b>Top layer (up)</span><span><b>D</b>Bottom layer (down)</span><span><b>F</b>Front side</span><span><b>B</b>Back side</span><span><b>y</b>Turn the whole cube</span></div>
   </details>
 </section>
@@ -146,7 +152,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const blank = () => Array.from({ length: 54 }, (_, i) => i % 9 === 4 ? Math.floor(i / 9) : null);
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-let S = { state: blank(), samples: {}, painted: {}, step: 'photos', mode: 'short', idx: 0, demo: true };
+let S = { state: blank(), samples: {}, painted: {}, step: 'photos', mode: 'short', idx: 0, demo: true, speed: 1600 };
 let flags = new Set(), sel = null, note = '', noteBad = false;
 
 /* ---------- 3D cube ---------- */
@@ -242,7 +248,27 @@ function tick(now) {
   if (anim || aim) wake();
 }
 function wake() { if (!raf) raf = requestAnimationFrame(tick); }
-function animate(m, ms, end) { anim = { i: info(m), ms: (calm ? 1 : ms) * (m.endsWith('2') ? 1.4 : 1), t0: performance.now(), end }; wake(); }
+function animate(m, ms, end) { anim = { i: info(m), ms, t0: performance.now(), end }; wake(); }
+// One instruction. A half turn is played as two separate quarter turns, counted on the badge.
+let finish = null, gapT = 0;
+function times(m, done) {
+  $('times').hidden = !m;
+  if (!m) return;
+  const n = m.endsWith('2') ? 2 : 1;
+  $('pips').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('');
+  $('timesText').textContent = done && n > 1 ? `Turn ${done} of 2` : n > 1 ? 'Turn 2 times' : 'Turn 1 time';
+}
+function playTurn(m, quarter, ms, end) {
+  const n = m.endsWith('2') ? 2 : 1;
+  finish = () => { halt(); end(); };
+  const go = k => {
+    times(m, k);
+    animate(quarter, ms, () => { if (k === n) return finish(); shown = C.move(shown, quarter); gapT = setTimeout(() => go(k + 1), ms * .45); });
+  };
+  go(1);
+}
+function halt() { clearTimeout(gapT); finish = null; anim = null; turn = null; }
+const once = m => m.endsWith('2') ? m[0] : m;
 function look(a) { let y = a[0]; while (y - cam[0] > Math.PI) y -= 2 * Math.PI; while (y - cam[0] < -Math.PI) y += 2 * Math.PI; aim = [y, a[1]]; wake(); }
 const FACEVIEW = { 2: [-.3, .3], 1: [-.3 - Math.PI / 2, .3], 5: [-.3 - Math.PI, .3], 4: [-.3 - 3 * Math.PI / 2, .3], 0: [-.35, 1.05], 3: [-.35, -.95] };
 let grab = null;
@@ -261,14 +287,14 @@ function demo() {
     const s = "R U F' L2 D B R' U2 F D' L B'".split(' ');
     demoState = C.run(C.solved(), s); demoMoves = s.slice().reverse().map(C.inverse); demoI = 0;
   }
-  shown = demoState; arrow = info(demoMoves[demoI]); wake();
+  shown = demoState; arrow = info(demoMoves[demoI]); times(demoMoves[demoI], 0); wake();
   if (calm) return;
-  demoTimer = setTimeout(() => animate(demoMoves[demoI], 650, () => {
+  demoTimer = setTimeout(() => playTurn(demoMoves[demoI], once(demoMoves[demoI]), 900, () => {
     demoState = C.move(demoState, demoMoves[demoI++]); shown = demoState;
-    if (demoI >= demoMoves.length) { arrow = null; draw(); demoTimer = setTimeout(demo, 2200); } else demo();
-  }), 700);
+    if (demoI >= demoMoves.length) { arrow = null; times(null); draw(); demoTimer = setTimeout(demo, 2200); } else demo();
+  }), 900);
 }
-function endDemo() { if (!S.demo) return; S.demo = false; clearTimeout(demoTimer); anim = null; turn = null; arrow = null; }
+function endDemo() { if (!S.demo) return; S.demo = false; clearTimeout(demoTimer); halt(); times(null); arrow = null; }
 
 /* ---------- photos ---------- */
 const full = f => S.state.slice(f * 9, f * 9 + 9).every(v => v !== null);
@@ -314,7 +340,7 @@ function nextPhoto() {
 }
 function openPic(base, quad) {
     photo.width = base.width; photo.height = base.height; pg.drawImage(base, 0, 0);
-    const data = pg.getImageData(0, 0, photo.width, photo.height);
+    const data = pg.getImageData(0, 0, photo.width, photo.height); V.brighten(data);
     const m = Math.min(photo.width, photo.height) * .7, x = (photo.width - m) / 2, y = (photo.height - m) / 2;
     const hit = quad ? { quad } : V.detect(data);
     pic = { data, base, quad: hit ? hit.quad : [[x, y], [x + m, y], [x + m, y + m], [x, y + m]], n: total - queue.length };
@@ -424,12 +450,13 @@ async function readVideo(file) {
     const len = v.duration, n = Math.max(12, Math.min(110, Math.round(len * 4)));
     const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
     fc.width = Math.round(v.videoWidth * k); fc.height = Math.round(v.videoHeight * k);
-    const groups = [];
+    const groups = []; let dim = 0;
     for (let i = 0; i < n && live(); i++) {
       const at = until(v, 'seeked', 6000); v.currentTime = Math.min(len - .05, len * (i + .5) / n);
       try { await at; } catch (e) { if (e.message === 'format') throw e; continue; }
       fg.drawImage(v, 0, 0, fc.width, fc.height);
-      const img = fg.getImageData(0, 0, fc.width, fc.height), hit = V.detect(img, 96);
+      const img = fg.getImageData(0, 0, fc.width, fc.height), level = V.brighten(img), hit = V.detect(img, 96);
+      if (level < 90) dim++;
       if (hit && hit.score > 40) {
         const keep = document.createElement('canvas'); keep.width = fc.width; keep.height = fc.height; keep.getContext('2d').drawImage(fc, 0, 0);
         V.addFrame(groups, { samples: V.sample(img, hit.quad), score: hit.score, quad: hit.quad, base: keep });
@@ -440,7 +467,8 @@ async function readVideo(file) {
     }
     if (!live()) return;
     const got = V.pickFaces(groups, st => !!C.fitRotations(st)), found = Object.keys(got.faces).map(Number);
-    if (!found.length) { endWatch(); $('photoErr').textContent = 'No cube face could be read in this video. Try again closer to the cube, in brighter light, holding each face still for two seconds.'; return; }
+    const dark = dim > n / 2 ? 'The video is quite dark, so more light will help. ' : '';
+    if (!found.length) { endWatch(); $('photoErr').textContent = dark + 'No cube face could be read in this video. Try again closer to the cube, in brighter light, holding each face still for two seconds.'; return; }
     S.state = blank(); S.samples = {}; S.painted = {}; shots = {}; plan = null; S.idx = 0; flags.clear(); sel = null; note = '';
     for (const f of found) {
       const x = got.faces[f], s = got.mirrored ? V.FLIP.map(i => x.samples[i]) : x.samples;
@@ -451,7 +479,7 @@ async function readVideo(file) {
     if (found.length === 6) { readAll(); show('check'); return; }
     const miss = NAME.filter((_, f) => !found.includes(f));
     save(); show('photos');
-    $('photoErr').textContent = `The video showed ${found.length} of 6 faces clearly. Still needed: ${miss.join(', ')}. Tap ${miss.length === 1 ? 'that face' : 'each of those faces'} below to add a photo, or upload a new video.`;
+    $('photoErr').textContent = dark + `The video showed ${found.length} of 6 faces clearly. Still needed: ${miss.join(', ')}. Tap ${miss.length === 1 ? 'that face' : 'each of those faces'} below to add a photo, or upload a new video.`;
   } catch (e) {
     if (!live()) return;
     endWatch();
@@ -527,15 +555,15 @@ function shortSolve(state) {
   });
 }
 const TEXT = {
-  F: ['Turn the front side clockwise', 'Turn the front side anticlockwise', 'Turn the front side halfway round'],
-  B: ['Turn the back side so its top edge goes left', 'Turn the back side so its top edge goes right', 'Turn the back side halfway round'],
-  R: ['Turn the right side up, away from you', 'Turn the right side down, towards you', 'Turn the right side halfway round'],
-  L: ['Turn the left side down, towards you', 'Turn the left side up, away from you', 'Turn the left side halfway round'],
-  U: ['Turn the top layer to the left', 'Turn the top layer to the right', 'Turn the top layer halfway round'],
-  D: ['Turn the bottom layer to the right', 'Turn the bottom layer to the left', 'Turn the bottom layer halfway round'],
-  y: ['Turn the whole cube left, so the right side faces you', 'Turn the whole cube right, so the left side faces you', 'Turn the whole cube so the back faces you']
+  F: ['Turn the front side clockwise', 'Turn the front side anticlockwise'],
+  B: ['Turn the back side so its top edge goes left', 'Turn the back side so its top edge goes right'],
+  R: ['Turn the right side up, away from you', 'Turn the right side down, towards you'],
+  L: ['Turn the left side down, towards you', 'Turn the left side up, away from you'],
+  U: ['Turn the top layer to the left', 'Turn the top layer to the right'],
+  D: ['Turn the bottom layer to the right', 'Turn the bottom layer to the left'],
+  y: ['Turn the whole cube to the left', 'Turn the whole cube to the right']
 };
-const say = m => TEXT[m[0]][m.endsWith("'") ? 1 : m.endsWith('2') ? 2 : 0];
+const say = m => TEXT[m[0]][m.endsWith("'") ? 1 : 0] + (m.endsWith('2') ? ', 2 times' : ', 1 time');
 const STAGES = [
   ['White cross', 'Build a white plus sign on the bottom, with each arm also matching the side centre next to it. There is no set pattern here. This is the shortest route from where your cube is now.'],
   ['White corners', 'Drop the four white corners in between the arms. Bring a corner above its gap at the front right, see which way its white sticker faces, and use the matching short pattern. The bottom layer is then done.'],
@@ -563,7 +591,7 @@ async function startSolve(idx) {
   S.idx = idx || 0; stop(); show('solve');
   const key = S.state.join('');
   if (!plan || plan.key !== key || plan.mode !== S.mode) {
-    plan = null; $('sym').textContent = ''; $('say').textContent = 'Working out the turns…'; $('moves').textContent = ''; $('stagebox').hidden = true; $('ctl').inert = true; arrow = null; shown = S.state; draw();
+    plan = null; $('sym').textContent = ''; $('say').textContent = 'Working out the turns…'; $('moves').textContent = ''; $('stagebox').hidden = true; $('ctl').inert = true; arrow = null; times(null); shown = S.state; draw();
     const mode = S.mode, from = S.state;
     const steps = mode === 'learn' ? C.solveLearn(from) : [{ moves: await shortSolve(from) }];
     if (S.mode !== mode || S.state !== from || S.step !== 'solve') return;
@@ -586,7 +614,7 @@ function listMoves() {
 }
 function refresh() {
   const n = plan.moves.length, i = S.idx, x = plan.moves[i];
-  shown = plan.states[i]; arrow = x ? info(x.m) : null; turn = null;
+  shown = plan.states[i]; arrow = x ? info(x.m) : null; turn = null; times(x ? x.m : null, 0);
   $('sym').textContent = x ? x.m : ''; $('sym').hidden = !x;
   $('say').textContent = x ? say(x.m) + '.' : n ? 'Solved. Every side is back to one colour.' : 'This cube is already solved.';
   $('count').textContent = x ? `Turn ${i + 1} of ${n}` : `${n} turns`;
@@ -600,14 +628,14 @@ function refresh() {
 }
 function step(d) {
   if (!plan) return;
-  if (anim) { const f = anim.end; anim = null; turn = null; f(); }
+  if (finish) finish();
   const i = d > 0 ? S.idx : S.idx - 1, x = plan.moves[i];
   if (!x) return stop();
-  if (d < 0) { arrow = null; animate(C.inverse(x.m), +$('speed').value * .7, () => { S.idx = i; refresh(); }); }
-  else animate(x.m, +$('speed').value, () => { S.idx = i + 1; if (playing && S.idx >= plan.moves.length) playing = false; refresh(); if (playing) playT = setTimeout(() => step(1), +$('speed').value * .6); });
+  if (d < 0) { arrow = null; playTurn(x.m, C.inverse(once(x.m)), S.speed * .6, () => { S.idx = i; refresh(); }); }
+  else playTurn(x.m, once(x.m), S.speed, () => { S.idx = i + 1; if (playing && S.idx >= plan.moves.length) playing = false; refresh(); if (playing) playT = setTimeout(() => step(1), 300 + S.speed * .6); });
 }
 let playT = 0;
-function stop() { playing = false; clearTimeout(playT); if (anim) { anim = null; turn = null; } }
+function stop() { playing = false; clearTimeout(playT); halt(); }
 $('next').onclick = () => { const p = playing; playing = false; clearTimeout(playT); step(1); if (p) $('play').textContent = 'Play'; };
 $('prev').onclick = () => { playing = false; clearTimeout(playT); step(-1); };
 $('play').onclick = () => {
@@ -618,6 +646,8 @@ $('play').onclick = () => {
 $('moves').onclick = e => { const b = e.target.closest('button'); if (b) { stop(); S.idx = +b.dataset.i; refresh(); } };
 $('m-short').onclick = () => setMode('short'); $('m-learn').onclick = () => setMode('learn');
 function setMode(m) { if (m === S.mode) return; S.mode = m; modes(); startSolve(); }
+$('speeds').onclick = e => { const b = e.target.closest('button'); if (b) { S.speed = +b.dataset.ms; speeds(); save(); } };
+const speeds = () => $('speeds').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ms === S.speed));
 const modes = () => ['short', 'learn'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m));
 addEventListener('keydown', e => {
   if (S.step !== 'solve' || !plan || /SELECT|INPUT/.test(e.target.tagName) || e.target.getAttribute('role') === 'tab') return;
@@ -629,7 +659,7 @@ function hold() {
   $('holdText').textContent = S.demo && S.step === 'photos' ? 'Example cube' : S.step === 'solve' && plan ? `Hold it with yellow on top, ${NAME[plan.states[S.idx][22]]} facing you` : S.step === 'photos' && pic ? `Reading the ${NAME[face]} face` : 'Yellow on top, green in front';
 }
 function show(t) {
-  stop(); S.step = t; document.body.dataset.step = t; arrow = null;
+  stop(); S.step = t; document.body.dataset.step = t; arrow = null; times(null);
   for (const k of ['photos', 'check', 'solve']) { $('p-' + k).hidden = k !== t; $('tab-' + k).setAttribute('aria-selected', k === t); }
   shown = S.state;
   if (t === 'photos') { paintSlots(); if (S.demo) demo(); }
@@ -642,12 +672,12 @@ $('tab-check').onclick = () => { endDemo(); show('check'); };
 $('tab-solve').onclick = () => { endDemo(); if (check()) startSolve(S.idx); else show('check'); };
 
 /* ---------- keep the cube between visits ---------- */
-const pack = () => ({ state: S.state, samples: S.samples, painted: S.painted, step: S.step, mode: S.mode, idx: S.idx, demo: S.demo });
+const pack = () => ({ state: S.state, samples: S.samples, painted: S.painted, step: S.step, mode: S.mode, idx: S.idx, demo: S.demo, speed: S.speed });
 function save() { try { localStorage.setItem('cube-coach', JSON.stringify(pack())); } catch {} }
 function start(d) {
   if (!d || !d.state) try { d = JSON.parse(localStorage.getItem('cube-coach')); } catch {}
   if (d && Array.isArray(d.state) && d.state.length === 54) Object.assign(S, d);
-  modes();
+  modes(); speeds();
   if (S.step === 'solve' && check()) startSolve(S.idx); else show(S.step === 'solve' ? 'check' : S.step);
 }
 start();
